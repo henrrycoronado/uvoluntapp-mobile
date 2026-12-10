@@ -78,12 +78,12 @@ export function googleAuth(body: T.GoogleAuthRequest): Promise<T.GoogleAuthRespo
   return request('POST', '/auth/google', { body })
 }
 
-/** Solicitar enlace de recuperación de contraseña */
+/** Solicitar código OTP de recuperación de contraseña */
 export function forgotPassword(body: T.ForgotPasswordRequest): Promise<T.MessageResponse> {
   return request('POST', '/auth/forgot-password', { body })
 }
 
-/** Restablecer contraseña con token de recuperación */
+/** Restablecer contraseña con el código OTP */
 export function resetPassword(body: T.ResetPasswordRequest): Promise<T.MessageResponse> {
   return request('POST', '/auth/reset-password', { body })
 }
@@ -198,11 +198,6 @@ export function reactivateUser(userId: string): Promise<T.MessageResponse> {
   return request('POST', `/users/${userId}/reactivate`)
 }
 
-/** Verificar manualmente una cuenta */
-export function verifyUser(userId: string): Promise<T.MessageResponse> {
-  return request('POST', `/users/${userId}/verify`)
-}
-
 /** Reemplazar el correo de acceso de una cuenta */
 export function changeUserEmail(userId: string, body: T.ChangeUserEmailRequest): Promise<T.MessageResponse> {
   return request('POST', `/users/${userId}/change-email`, { body })
@@ -211,31 +206,6 @@ export function changeUserEmail(userId: string, body: T.ChangeUserEmailRequest):
 /** Consultar eventos de auditoría */
 export function listAuditEvents(query?: { page?: string; pageSize?: string; entityType?: string; entityId?: string; actorId?: string; from?: string; to?: string }): Promise<T.PaginatedAuditEvents> {
   return request('GET', '/audit-events', { query })
-}
-
-/** Listar periodos académicos */
-export function listAcademicPeriods(query?: { page?: string; pageSize?: string }): Promise<T.PaginatedAcademicPeriods> {
-  return request('GET', '/academic-periods', { query })
-}
-
-/** Reservado (no disponible en M2): Crear periodo académico */
-export function createAcademicPeriod(body: T.CreateAcademicPeriodRequest): Promise<T.AcademicPeriodResponse> {
-  return request('POST', '/academic-periods', { body })
-}
-
-/** Reservado (no disponible en M2): Consultar periodo académico */
-export function getAcademicPeriod(periodId: string): Promise<T.AcademicPeriodResponse> {
-  return request('GET', `/academic-periods/${periodId}`)
-}
-
-/** Reservado (no disponible en M2): Actualizar periodo académico */
-export function updateAcademicPeriod(periodId: string, body: T.UpdateAcademicPeriodRequest): Promise<T.AcademicPeriodResponse> {
-  return request('PUT', `/academic-periods/${periodId}`, { body })
-}
-
-/** Reservado (no disponible en M2): Eliminar periodo académico */
-export function deleteAcademicPeriod(periodId: string): Promise<void> {
-  return request('DELETE', `/academic-periods/${periodId}`)
 }
 
 /** Listar programas */
@@ -273,21 +243,6 @@ export function archiveProgram(programId: string, body: {
   reason: string
 }): Promise<T.MessageResponse> {
   return request('POST', `/programs/${programId}/archive`, { body })
-}
-
-/** Listar periodos vinculados a un programa */
-export function listProgramPeriods(programId: string): Promise<Array<T.ProgramPeriodResponse>> {
-  return request('GET', `/programs/${programId}/periods`)
-}
-
-/** Reservado (no disponible en M2): Vincular un periodo a un programa */
-export function addProgramPeriod(programId: string, body: T.AddProgramPeriodRequest): Promise<T.ProgramPeriodResponse> {
-  return request('POST', `/programs/${programId}/periods`, { body })
-}
-
-/** Reservado (no disponible en M2): Desvincular un periodo de un programa */
-export function removeProgramPeriod(programId: string, programPeriodId: string): Promise<void> {
-  return request('DELETE', `/programs/${programId}/periods/${programPeriodId}`)
 }
 
 /** Equipo de líderes del programa */
@@ -345,9 +300,49 @@ export function rescheduleActivity(activityId: string, body: T.RescheduleActivit
   return request('POST', `/activities/${activityId}/reschedules`, { body })
 }
 
-/** Cambiar el programa de una actividad o volverla libre */
-export function moveActivity(activityId: string, body: T.MoveActivityRequest): Promise<T.ActivityResponse> {
-  return request('POST', `/activities/${activityId}/move`, { body })
+/** Listar periodos */
+export function listAcademicPeriods(): Promise<Array<T.AcademicPeriodResponse>> {
+  return request('GET', '/academic-periods')
+}
+
+/** Actualizar nombre y fin del periodo activo */
+export function updateAcademicPeriod(periodId: string, body: T.PeriodEditRequest): Promise<T.AcademicPeriodResponse> {
+  return request('PUT', `/academic-periods/${periodId}`, { body })
+}
+
+/** Cerrar el periodo y devolver su sucesor */
+export function closeAcademicPeriod(periodId: string, body: T.PeriodCloseRequest): Promise<T.AcademicPeriodResponse> {
+  return request('POST', `/academic-periods/${periodId}/close`, { body })
+}
+
+/** Listar periodos con actividades del programa */
+export function listProgramPeriods(programId: string): Promise<Array<T.AcademicPeriodResponse>> {
+  return request('GET', `/programs/${programId}/periods`)
+}
+
+/** Configurar participación y reemplazar los grupos del borrador */
+export function configureParticipation(activityId: string, body: T.ParticipationRequest): Promise<T.ActivityResponse> {
+  return request('PUT', `/activities/${activityId}/participation`, { body })
+}
+
+/** Consultar inscripciones como responsable */
+export function listActivityEnrollments(activityId: string): Promise<Array<T.EnrollmentResponse>> {
+  return request('GET', `/activities/${activityId}/enrollments`)
+}
+
+/** Inscribirse con la cuenta activa */
+export function enroll(activityId: string, body: T.EnrollmentRequest): Promise<T.EnrollmentResponse> {
+  return request('POST', `/activities/${activityId}/enrollments`, { body })
+}
+
+/** Cancelar una inscripción propia y liberar el cupo */
+export function cancelEnrollment(activityId: string, enrollmentId: string): Promise<T.EnrollmentResponse> {
+  return request('DELETE', `/activities/${activityId}/enrollments/${enrollmentId}`)
+}
+
+/** Consultar las inscripciones propias */
+export function listMyEnrollments(): Promise<Array<T.EnrollmentResponse>> {
+  return request('GET', '/me/enrollments')
 }
 
 /** Verificar conflictos de horario */
@@ -363,6 +358,71 @@ export function listCatalogPrograms(query?: { page?: string; pageSize?: string; 
 /** Periodos académicos para los filtros del catálogo */
 export function listCatalogPeriods(): Promise<Array<T.AcademicPeriodResponse>> {
   return request('GET', '/catalog/periods')
+}
+
+/** Leer imagen o miniatura */
+export function getMeProfileImage(query?: { thumbnail?: string }): Promise<void> {
+  return request('GET', '/me/profile-image', { query })
+}
+
+/** Subir imagen */
+export function postMeProfileImage(): Promise<void> {
+  return request('POST', '/me/profile-image')
+}
+
+/** Sustituir imagen */
+export function putMeProfileImage(): Promise<void> {
+  return request('PUT', '/me/profile-image')
+}
+
+/** Retirar imagen */
+export function deleteMeProfileImage(): Promise<void> {
+  return request('DELETE', '/me/profile-image')
+}
+
+/** Leer imagen o miniatura */
+export function getProgramsIdCover(id: string, query?: { thumbnail?: string }): Promise<void> {
+  return request('GET', `/programs/${id}/cover`, { query })
+}
+
+/** Subir imagen */
+export function postProgramsIdCover(id: string): Promise<void> {
+  return request('POST', `/programs/${id}/cover`)
+}
+
+/** Sustituir imagen */
+export function putProgramsIdCover(id: string): Promise<void> {
+  return request('PUT', `/programs/${id}/cover`)
+}
+
+/** Retirar imagen */
+export function deleteProgramsIdCover(id: string): Promise<void> {
+  return request('DELETE', `/programs/${id}/cover`)
+}
+
+/** Leer imagen o miniatura */
+export function getActivitiesIdImage(id: string, query?: { thumbnail?: string }): Promise<void> {
+  return request('GET', `/activities/${id}/image`, { query })
+}
+
+/** Subir imagen */
+export function postActivitiesIdImage(id: string): Promise<void> {
+  return request('POST', `/activities/${id}/image`)
+}
+
+/** Sustituir imagen */
+export function putActivitiesIdImage(id: string): Promise<void> {
+  return request('PUT', `/activities/${id}/image`)
+}
+
+/** Retirar imagen */
+export function deleteActivitiesIdImage(id: string): Promise<void> {
+  return request('DELETE', `/activities/${id}/image`)
+}
+
+/** Consultar una actividad visible por identificador */
+export function getCatalogActivity(activityId: string): Promise<T.CatalogActivitySummary> {
+  return request('GET', `/catalog/activities/${activityId}`)
 }
 
 /** Catálogo público de actividades */

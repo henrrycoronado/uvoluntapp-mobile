@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
+import { configure } from '../../shared/api/generated';
 import { SessionManager } from '../../shared/session/sessionManager';
 import { SessionProvider } from '../../shared/session/SessionProvider';
 import { FUTURE, memoryStorage } from '../../shared/testing/testUtils';
@@ -25,6 +26,12 @@ describe('navegación según sesión', () => {
   });
 
   it('con sesión guardada muestra Home', async () => {
+    configure({
+      baseUrl: 'http://api',
+      fetch: async () => {
+        throw new Error('sin red en la prueba');
+      },
+    });
     const m = new SessionManager(
       memoryStorage({ accessToken: 'a', refreshToken: 'r', expiresAt: FUTURE }),
     );

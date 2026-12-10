@@ -2,14 +2,31 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SignInScreen } from '../../features/auth/SignInScreen';
+import { ActivityDetailScreen } from '../../features/activities/ActivityDetailScreen';
+import { CalendarScreen } from '../../features/activities/CalendarScreen';
+import { CatalogScreen } from '../../features/activities/CatalogScreen';
+import { CompleteRegistrationScreen } from '../../features/auth/screens/CompleteRegistrationScreen';
+import { CreatePasswordScreen } from '../../features/auth/screens/CreatePasswordScreen';
+import { ForgotPasswordScreen } from '../../features/auth/screens/ForgotPasswordScreen';
+import { PendingReviewScreen } from '../../features/auth/screens/PendingReviewScreen';
+import { RegisterScreen } from '../../features/auth/screens/RegisterScreen';
+import { ResetPasswordScreen } from '../../features/auth/screens/ResetPasswordScreen';
+import { SignInScreen } from '../../features/auth/screens/SignInScreen';
+import { VerifyOtpScreen } from '../../features/auth/screens/VerifyOtpScreen';
+import { ChangeEmailScreen } from '../../features/profile/ChangeEmailScreen';
 import { HomeScreen } from '../../features/profile/HomeScreen';
+import { InstitutionalEmailScreen } from '../../features/profile/InstitutionalEmailScreen';
+import { ProfileScreen } from '../../features/profile/ProfileScreen';
+import { ManagedActivitiesScreen } from '../../features/programs/ManagedActivitiesScreen';
+import { ManagedActivityDetailScreen } from '../../features/programs/ManagedActivityDetailScreen';
+import { MyProgramsScreen } from '../../features/programs/MyProgramsScreen';
+import { ProgramsScreen } from '../../features/programs/ProgramsScreen';
 import { useSession } from '../../shared/session/SessionProvider';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-/** Sesión restaurada => Home; sin sesión (o refresh fallido) => SignIn. */
+/** Sesión restaurada => pantallas del voluntario; sin sesión (o refresh fallido) => acceso. */
 export function RootNavigator() {
   const { status } = useSession();
 
@@ -25,17 +42,106 @@ export function RootNavigator() {
     <NavigationContainer>
       <Stack.Navigator>
         {status === 'authenticated' ? (
-          <Stack.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{ title: 'Inicio' }}
-          />
+          <>
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{ title: 'Inicio' }}
+            />
+            <Stack.Screen
+              name="Catalog"
+              component={CatalogScreen}
+              options={{ title: 'Actividades' }}
+            />
+            <Stack.Screen
+              name="Calendar"
+              component={CalendarScreen}
+              options={{ title: 'Calendario' }}
+            />
+            <Stack.Screen
+              name="Programs"
+              component={ProgramsScreen}
+              options={{ title: 'Programas' }}
+            />
+            <Stack.Screen
+              name="ActivityDetail"
+              component={ActivityDetailScreen}
+              options={{ title: 'Actividad' }}
+            />
+            <Stack.Screen
+              name="Profile"
+              component={ProfileScreen}
+              options={{ title: 'Mi perfil' }}
+            />
+            <Stack.Screen
+              name="ChangeEmail"
+              component={ChangeEmailScreen}
+              options={{ title: 'Correo de acceso' }}
+            />
+            <Stack.Screen
+              name="InstitutionalEmail"
+              component={InstitutionalEmailScreen}
+              options={{ title: 'Correo institucional' }}
+            />
+            <Stack.Screen
+              name="MyPrograms"
+              component={MyProgramsScreen}
+              options={{ title: 'A mi cargo' }}
+            />
+            <Stack.Screen
+              name="ManagedActivities"
+              component={ManagedActivitiesScreen}
+              options={{ title: 'Actividades del programa' }}
+            />
+            <Stack.Screen
+              name="ManagedActivityDetail"
+              component={ManagedActivityDetailScreen}
+              options={{ title: 'Ficha de actividad' }}
+            />
+          </>
         ) : (
-          <Stack.Screen
-            name="SignIn"
-            component={SignInScreen}
-            options={{ title: 'Iniciar sesión' }}
-          />
+          <>
+            <Stack.Screen
+              name="SignIn"
+              component={SignInScreen}
+              options={{ title: 'Iniciar sesión' }}
+            />
+            <Stack.Screen
+              name="Register"
+              component={RegisterScreen}
+              options={{ title: 'Crear cuenta' }}
+            />
+            <Stack.Screen
+              name="VerifyOtp"
+              component={VerifyOtpScreen}
+              options={{ title: 'Verificar correo' }}
+            />
+            <Stack.Screen
+              name="CompleteRegistration"
+              component={CompleteRegistrationScreen}
+              options={{ title: 'Completar solicitud' }}
+            />
+            <Stack.Screen
+              name="PendingReview"
+              component={PendingReviewScreen}
+              options={{ title: 'En revisión' }}
+            />
+            <Stack.Screen
+              name="ForgotPassword"
+              component={ForgotPasswordScreen}
+              options={{ title: 'Recuperar acceso' }}
+            />
+            <Stack.Screen
+              name="ResetPassword"
+              component={ResetPasswordScreen}
+              options={{ title: 'Nueva contraseña' }}
+            />
+            <Stack.Screen
+              name="CreatePassword"
+              component={CreatePasswordScreen}
+              options={{ title: 'Crear contraseña' }}
+            />
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>

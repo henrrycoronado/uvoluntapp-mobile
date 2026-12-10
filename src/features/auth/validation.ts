@@ -1,0 +1,71 @@
+/** Reglas del contrato repetidas en el cliente; el servidor sigue siendo la autoridad. */
+export const PASSWORD_MIN = 8;
+
+/** Longitudes máximas del contrato para los datos de cuenta (igual que la web y FieldLimits del backend). */
+export const LIMITS = {
+  email: 256,
+  password: 128,
+  personName: 100,
+  phone: 30,
+  relationship: 200,
+} as const;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function emailError(value: string): string | undefined {
+  const email = value.trim();
+  if (!email) return 'Escribe tu correo.';
+  if (!EMAIL.test(email))
+    return 'Escribe un correo válido, por ejemplo nombre@ucb.edu.bo.';
+  return undefined;
+}
+
+export function requiredError(
+  value: string,
+  label: string,
+): string | undefined {
+  return value.trim() ? undefined : `Escribe ${label}.`;
+}
+
+export function passwordError(value: string): string | undefined {
+  if (!value) return 'Escribe una contraseña.';
+  if (value.length < PASSWORD_MIN)
+    return `La contraseña necesita al menos ${PASSWORD_MIN} caracteres.`;
+  return undefined;
+}
+
+export function confirmError(
+  password: string,
+  confirmation: string,
+): string | undefined {
+  if (!confirmation) return 'Repite la contraseña.';
+  return password === confirmation
+    ? undefined
+    : 'Las contraseñas no coinciden.';
+}
+
+export function phoneError(value: string): string | undefined {
+  const phone = value.trim();
+  if (!phone) return 'Escribe tu teléfono.';
+  if (!/^\+?[0-9\s-]{7,20}$/.test(phone))
+    return 'Escribe un teléfono válido, solo números.';
+  return undefined;
+}
+
+export function codeError(value: string): string | undefined {
+  return /^[0-9]{6}$/.test(value) ? undefined : 'El código tiene 6 dígitos.';
+}
+
+export const isInstitutional = (email: string) =>
+  email.trim().toLowerCase().endsWith('@ucb.edu.bo');
+
+/** Devuelve solo los errores presentes; vacío si el formulario es válido. */
+export function collectErrors<K extends string>(
+  checks: Record<K, string | undefined>,
+): Partial<Record<K, string>> {
+  const result: Partial<Record<K, string>> = {};
+  (Object.keys(checks) as K[]).forEach(key => {
+    if (checks[key]) result[key] = checks[key];
+  });
+  return result;
+}

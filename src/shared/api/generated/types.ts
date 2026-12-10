@@ -2,8 +2,72 @@
 /* prettier-ignore */
 /* Auto-generated from contracts/openapi.yaml — DO NOT EDIT */
 
+export interface GroupRequest {
+  name: string
+  startsAt: string
+  endsAt: string
+  capacity?: number
+}
+
+export interface ActivityGroupResponse {
+  name: string
+  startsAt: string
+  endsAt: string
+  capacity?: number
+  id: string
+}
+
+export interface ParticipationRequest {
+  groups: Array<GroupRequest>
+  allowMultipleGroups?: boolean
+  latitude?: number
+  longitude?: number
+  geofenceRadiusM?: number
+  allowSelfCheckin?: boolean
+  checkinToleranceMin?: number
+}
+
+export interface ParticipationResponse {
+  groups: Array<ActivityGroupResponse>
+  allowMultipleGroups: boolean
+  latitude?: number
+  longitude?: number
+  geofenceRadiusM?: number
+  allowSelfCheckin?: boolean
+  checkinToleranceMin?: number
+}
+
+export interface EnrollmentRequest {
+  groupId?: string
+}
+
+export interface EnrollmentResponse {
+  id: string
+  userId: string
+  activityId: string
+  groupId?: string
+  status: "ENROLLED" | "CANCELLED"
+  createdAt: string
+  cancelledAt?: string
+  /** Solo en la lista de inscripciones de una actividad, para quien la gestiona. */
+  participantName?: string
+  /** Solo en la lista de inscripciones de una actividad, para quien la gestiona. */
+  participantEmail?: string
+}
+
+export interface PeriodEditRequest {
+  label: string
+  endDate?: string
+}
+
+export interface PeriodCloseRequest {
+  successorLabel: string
+}
+
 /** RFC 9457 Problem Details */
 export interface ProblemDetails {
+  /** Código de rechazo para el cliente */
+  code?: string
   /** URI que identifica el tipo de problema */
   type: string
   /** Resumen legible del problema */
@@ -35,7 +99,7 @@ export interface RegisterRequest {
   firstName: string
   lastName: string
   /** Teléfono de contacto; se guarda en el perfil */
-  phone?: string
+  phone: string
 }
 
 export interface RegisterResponse {
@@ -98,20 +162,25 @@ export interface LogoutRequest {
 }
 
 export interface GoogleAuthRequest {
+  firstName?: string
+  lastName?: string
+  phone?: string
   /** Token ID de Google */
   idToken: string
 }
 
 export interface GoogleAuthResponse {
-  accountStatus: "ACTIVE" | "PENDING_APPROVAL"
+  /** La web debe repetir la solicitud con el ID token vigente y los datos personales completos antes de abrir la cuenta institucional. */
+  requiresProfileData?: boolean
+  accountStatus: "PRE_REGISTERED" | "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_APPROVAL" | "REJECTED" | "SUSPENDED"
   isNewAccount: boolean
   tokens?: TokenPair
   email: string
   /** Si true, el cliente debe llamar a /auth/complete-registration */
   requiresApprovalData: boolean
-  /** Nombre de Google; solo cuando requiresApprovalData es true */
+  /** Nombre de Google; al completar datos de Google */
   firstName?: string
-  /** Apellido de Google; solo cuando requiresApprovalData es true */
+  /** Apellido de Google; al completar datos de Google */
   lastName?: string
 }
 
@@ -140,8 +209,9 @@ export interface ForgotPasswordRequest {
 }
 
 export interface ResetPasswordRequest {
-  /** Token de un solo uso del enlace de recuperación */
-  token: string
+  email: string
+  /** Código OTP de seis dígitos enviado al correo */
+  code: string
   newPassword: string
 }
 
@@ -234,6 +304,9 @@ export interface PaginatedRoleAssignments {
 }
 
 export interface ProfileResponse {
+  imagePresent?: boolean
+  /** Ruta de lectura de la imagen. Usar la representación predeterminada cuando sea nula. */
+  imageUrl?: string
   id: string
   email: string
   firstName: string
@@ -244,7 +317,7 @@ export interface ProfileResponse {
   accountStatus: "PRE_REGISTERED" | "PENDING_VERIFICATION" | "PENDING_APPROVAL" | "ACTIVE" | "REJECTED" | "SUSPENDED"
   roles: Array<RoleAssignmentResponse>
   createdAt: string
-  /** Cuenta verificada (correo institucional o ADMIN); null si falta verificación manual */
+  /** Fecha de verificación; los registros históricos pueden reflejar decisiones administrativas anteriores */
   verifiedAt?: string
 }
 
@@ -280,7 +353,7 @@ export interface UserSummary {
   lastName: string
   accountStatus: "PRE_REGISTERED" | "PENDING_VERIFICATION" | "PENDING_APPROVAL" | "ACTIVE" | "REJECTED" | "SUSPENDED"
   createdAt: string
-  /** Cuenta verificada (correo institucional o ADMIN); null si falta verificación manual */
+  /** Fecha de verificación; los registros históricos pueden reflejar decisiones administrativas anteriores */
   verifiedAt?: string
 }
 
@@ -301,7 +374,7 @@ export interface UserDetailResponse {
   roles: Array<RoleAssignmentResponse>
   createdAt: string
   suspendedAt?: string
-  /** Cuenta verificada (correo institucional o ADMIN); null si falta verificación manual */
+  /** Fecha de verificación; los registros históricos pueden reflejar decisiones administrativas anteriores */
   verifiedAt?: string
 }
 
@@ -331,30 +404,13 @@ export interface PaginatedAuditEvents {
   meta: PaginationMeta
 }
 
-export interface CreateAcademicPeriodRequest {
-  /** Etiqueta tipo '2026-1' */
-  label: string
-  startDate: string
-  endDate: string
-}
-
-export interface UpdateAcademicPeriodRequest {
-  label: string
-  startDate: string
-  endDate: string
-}
-
 export interface AcademicPeriodResponse {
   id: string
   label: string
   startDate: string
+  status?: "ACTIVE" | "CLOSED"
   endDate: string
   createdAt: string
-}
-
-export interface PaginatedAcademicPeriods {
-  items: Array<AcademicPeriodResponse>
-  meta: PaginationMeta
 }
 
 export interface CreateProgramRequest {
@@ -372,6 +428,9 @@ export interface UpdateProgramRequest {
 }
 
 export interface ProgramResponse {
+  imagePresent?: boolean
+  /** Ruta de lectura de la imagen. Usar la representación predeterminada cuando sea nula. */
+  imageUrl?: string
   id: string
   name: string
   description?: string
@@ -390,23 +449,11 @@ export interface PaginatedPrograms {
   meta: PaginationMeta
 }
 
-export interface AddProgramPeriodRequest {
-  periodId: string
-}
-
-export interface ProgramPeriodResponse {
-  id: string
-  programId: string
-  periodId: string
-  period: AcademicPeriodResponse
-  createdAt: string
-}
-
 export interface CreateActivityRequest {
   /** Nulo para actividad independiente */
   programId?: string
-  /** Obligatorio; si tiene programa, debe estar vinculado */
-  periodId: string
+  /** Si se envía debe coincidir con el periodo activo. El servidor lo asigna. */
+  periodId?: string
   title: string
   description?: string
   modality: "IN_PERSON" | "VIRTUAL" | "HYBRID"
@@ -416,8 +463,6 @@ export interface CreateActivityRequest {
   endsAt: string
   /** Nulo = sin límite */
   capacity?: number
-  /** Nota orientativa de periodicidad (no genera ocurrencias) */
-  periodicityNote?: string
   /** Obligatorio para publicar si la modalidad es VIRTUAL o HYBRID */
   meetingUrl?: string
   /** Requiere registro previo. Sin registro previo no hay cupo. */
@@ -429,16 +474,15 @@ export interface CreateActivityRequest {
   groupLabel?: string
 }
 
-/** Tras publicar: solo description, location y capacity (hacia arriba) son editables.
+/** Enviar la ficha completa. Tras publicar: solo description, location y capacity (hacia arriba) son editables.
 Horario solo por reprogramación. Programa fijo.
  */
 export interface UpdateActivityRequest {
-  title?: string
+  title: string
   description?: string
-  modality?: "IN_PERSON" | "VIRTUAL" | "HYBRID"
+  modality: "IN_PERSON" | "VIRTUAL" | "HYBRID"
   location?: string
   capacity?: number
-  periodicityNote?: string
   /** Obligatorio para publicar si la modalidad es VIRTUAL o HYBRID */
   meetingUrl?: string
   /** Requiere registro previo. Sin registro previo no hay cupo. */
@@ -449,11 +493,15 @@ export interface UpdateActivityRequest {
   /** Etiqueta para agrupar actividades libres */
   groupLabel?: string
   /** Solo en DRAFT; publicada se reprograma */
-  startsAt?: string
-  endsAt?: string
+  startsAt: string
+  endsAt: string
 }
 
 export interface ActivityResponse {
+  imagePresent?: boolean
+  /** Ruta de lectura de la imagen. Usar la representación predeterminada cuando sea nula. */
+  imageUrl?: string
+  participation?: ParticipationResponse
   id: string
   programId?: string
   periodId: string
@@ -464,7 +512,6 @@ export interface ActivityResponse {
   startsAt: string
   endsAt: string
   capacity?: number
-  periodicityNote?: string
   status: "DRAFT" | "PUBLISHED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED"
   cancellationReason?: string
   /** Momento en que pasó a IN_PROGRESS */
@@ -483,8 +530,6 @@ export interface ActivityResponse {
   groupLabel?: string
   programName?: string
   canManage?: boolean
-  /** Solo ADMIN (SCRUM-123) */
-  canMove?: boolean
 }
 
 export interface PaginatedActivities {
@@ -520,12 +565,6 @@ export interface ActivityRescheduleResponse {
   newEndsAt: string
   rescheduledBy: string
   createdAt: string
-}
-
-export interface MoveActivityRequest {
-  /** Programa destino; vacío convierte la actividad en libre */
-  programId?: string
-  reason: string
 }
 
 export interface ProgramTeamMember {
@@ -565,6 +604,9 @@ export interface ConflictWarning {
 }
 
 export interface CatalogProgramSummary {
+  imagePresent?: boolean
+  /** Ruta de lectura de la imagen. Usar la representación predeterminada cuando sea nula. */
+  imageUrl?: string
   id: string
   name: string
   description?: string
@@ -578,6 +620,10 @@ export interface PaginatedCatalogPrograms {
 }
 
 export interface CatalogActivitySummary {
+  imagePresent?: boolean
+  /** Ruta de lectura de la imagen. Usar la representación predeterminada cuando sea nula. */
+  imageUrl?: string
+  participation?: ParticipationResponse
   id: string
   title: string
   description?: string
@@ -588,8 +634,7 @@ export interface CatalogActivitySummary {
   startsAt: string
   endsAt: string
   capacity?: number
-  status: "PUBLISHED" | "IN_PROGRESS"
-  periodicityNote?: string
+  status: "PUBLISHED" | "IN_PROGRESS" | "FINISHED" | "CANCELLED"
   periodId?: string
   groupLabel?: string
   requiresRegistration?: boolean
