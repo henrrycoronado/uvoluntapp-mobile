@@ -126,7 +126,7 @@ describe('ProfileScreen (HU-M1-05)', () => {
   });
 
   it('cerrar sesión termina la sesión', async () => {
-    const fetchMock = jest.fn(() =>
+    const fetchMock = jest.fn((_url: string) =>
       Promise.resolve(jsonResponse(200, profile)),
     );
     const { manager } = await renderScreen(
@@ -139,5 +139,11 @@ describe('ProfileScreen (HU-M1-05)', () => {
 
     await fireEvent.press(await screen.findByText('Cerrar sesión'));
     await waitFor(() => expect(manager.getStatus()).toBe('unauthenticated'));
+    // El cierre invalida también la sesión en la API (PUCB-113).
+    expect(
+      fetchMock.mock.calls.some(call =>
+        String(call[0]).includes('/auth/logout'),
+      ),
+    ).toBe(true);
   });
 });

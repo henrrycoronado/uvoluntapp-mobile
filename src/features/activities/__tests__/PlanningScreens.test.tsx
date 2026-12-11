@@ -1,3 +1,4 @@
+import { Linking } from 'react-native';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { SessionManager } from '../../../shared/session/sessionManager';
 import {
@@ -91,6 +92,7 @@ describe('ActivityDetailScreen (HU-M2-05, HU-M2-08)', () => {
     );
 
     expect(await screen.findByText('Grupos y turnos')).toBeTruthy();
+    expect(screen.getByText(/Multirregistro habilitado/)).toBeTruthy();
     expect(screen.getByText('Requiere inscripción')).toBeTruthy();
     expect(screen.getByText('Por grupo')).toBeTruthy();
     expect(
@@ -121,6 +123,32 @@ describe('ActivityDetailScreen (HU-M2-05, HU-M2-08)', () => {
       signedIn(),
     );
     expect(await screen.findByText('20')).toBeTruthy();
+  });
+
+  it('con coordenadas ofrece abrir el mapa', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const fetchMock = jest.fn().mockResolvedValue(
+      jsonResponse(200, {
+        ...base,
+        participation: {
+          groups: [],
+          allowMultipleGroups: false,
+          latitude: -17.78,
+          longitude: -63.18,
+        },
+      }),
+    );
+    await renderScreen(
+      'ActivityDetail',
+      ActivityDetailScreen,
+      { activityId: 'a1' },
+      fetchMock,
+      signedIn(),
+    );
+
+    await fireEvent.press(await screen.findByText('Ver ubicación en el mapa'));
+    expect(openURL).toHaveBeenCalledWith('geo:-17.78,-63.18?q=-17.78,-63.18');
+    openURL.mockRestore();
   });
 
   it('si la actividad no existe lo dice y deja reintentar', async () => {
