@@ -25,3 +25,19 @@ Verificar: `apksigner verify --print-certs app-release.apk`.
 - Renovación automática (previa al vencimiento y ante 401, una sola en vuelo). Refresh rechazado ⇒ sesión borrada y vuelta a inicio de sesión. Fallo de red durante refresh ⇒ se conserva la sesión.
 - Sin conexión: `OfflineError` ("la operación no se realizó"); no hay colas ni reintentos diferidos.
 - Errores del servidor / versión incompatible: mensajes genéricos en `src/shared/api/errors.ts`, sin detalles técnicos.
+
+## Pruebas, hooks y pipelines
+
+- Pruebas de componentes por módulo: `npm test` (todas) o `npm run test:module -- M1` (también `M2` y `Core`).
+- Hooks de Git: pre-commit corre ESLint, Prettier y la comprobación de tipos; commit-msg exige `tipo(PUCB-n): descripción`; pre-push corre typecheck y pruebas.
+- CI (`.github/workflows/ci.yml`) en pull requests hacia `develop` y `main`: setup, lint, build (bundle de Android), audit, test-unit, contract (cliente generado frente al contrato vigente de la API) y ci-gate.
+- CD (`.github/workflows/cd.yml`): al fusionar en `develop` publica un APK de prueba como artefacto; con una etiqueta `v*` compila el AAB firmado con el keystore de los secretos (`UVOLUNTAPP_KEYSTORE_BASE64`, `UVOLUNTAPP_STORE_PASSWORD`, `UVOLUNTAPP_KEY_ALIAS`, `UVOLUNTAPP_KEY_PASSWORD`) y crea la versión en GitHub.
+
+## Compilar en un teléfono por USB
+
+Java 17 se gestiona con asdf (`.tool-versions`). Con el teléfono conectado y la depuración USB autorizada:
+
+```bash
+adb reverse tcp:5207 tcp:5207   # la app llega a la API local en localhost:5207
+npm run android
+```
