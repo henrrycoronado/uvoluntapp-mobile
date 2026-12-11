@@ -20,9 +20,7 @@ export function LinkButton({ label, onPress, disabled }: Props) {
       onPress={onPress}
       style={[{ paddingVertical: spacing.sm }, disabled && styles.inactive]}
     >
-      <AppText style={[styles.label, { color: colors.primary }]}>
-        {label}
-      </AppText>
+      <AppText style={[styles.label, { color: colors.link }]}>{label}</AppText>
     </Pressable>
   );
 }

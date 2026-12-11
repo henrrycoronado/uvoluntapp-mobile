@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import {
@@ -15,6 +16,16 @@ import { memoryStorage } from './testUtils';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** Pantalla de relleno para comprobar a dónde navega la pantalla probada. */
+function Destination({ route }: { route: { name: string; params?: object } }) {
+  return (
+    <Text>
+      Pantalla {route.name}
+      {route.params ? ` ${JSON.stringify(route.params)}` : ''}
+    </Text>
+  );
+}
+
 /**
  * Monta una pantalla dentro de un stack real con el transporte de la app
  * y un fetch simulado. Devuelve el mock para revisar las llamadas.
@@ -25,6 +36,7 @@ export async function renderScreen<K extends keyof RootStackParamList>(
   params: RootStackParamList[K],
   fetchMock: jest.Mock,
   manager = new SessionManager(memoryStorage(null)),
+  destinations: (keyof RootStackParamList)[] = [],
 ) {
   globalThis.fetch = fetchMock as unknown as typeof fetch;
   configure({ baseUrl: 'http://api', fetch: createTransport(manager) });
@@ -38,6 +50,13 @@ export async function renderScreen<K extends keyof RootStackParamList>(
               component={component}
               initialParams={params as object}
             />
+            {destinations.map(destination => (
+              <Stack.Screen
+                key={destination}
+                name={destination}
+                component={Destination}
+              />
+            ))}
           </Stack.Navigator>
         </NavigationContainer>
       </SessionProvider>

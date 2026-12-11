@@ -25,8 +25,7 @@ export type RootStackParamList = {
     lastName: string;
   };
   // Con sesión
-  Home: undefined;
-  Profile: undefined;
+  Main: undefined;
   ChangeEmail: undefined;
   InstitutionalEmail: undefined;
   Programs: undefined;
@@ -36,4 +35,11 @@ export type RootStackParamList = {
   MyPrograms: undefined;
   ManagedActivities: { programId: string; programName: string };
   ManagedActivityDetail: { activityId: string };
+};
+
+/** Pestañas de la barra inferior (Figma MOB · HOME 01): Inicio, Explorar y Cuenta. */
+export type MainTabParamList = {
+  Inicio: undefined;
+  Explorar: undefined;
+  Cuenta: undefined;
 };

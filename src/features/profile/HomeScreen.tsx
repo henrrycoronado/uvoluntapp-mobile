@@ -1,16 +1,23 @@
 import React from 'react';
-import { ActivityIndicator } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import { getMyProfile } from '../../shared/api';
 import { useResource } from '../../shared/hooks/useResource';
-import { useSession } from '../../shared/session/SessionProvider';
-import { AppText, Card, FormScreen, LinkButton, StatusMessage } from '../../ui';
+import {
+  AppButton,
+  AppText,
+  Card,
+  FormScreen,
+  StatusMessage,
+  useTheme,
+} from '../../ui';
 import { hasLeadership } from './roles';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-function MenuItem({
+function Shortcut({
   title,
   detail,
   onPress,
@@ -27,13 +34,19 @@ function MenuItem({
   );
 }
 
-/** Inicio del voluntario: accesos a catálogo, calendario, perfil y, si corresponde, a lo que tiene a cargo. */
-export function HomeScreen({ navigation }: Props) {
-  const { signOut } = useSession();
+/** Inicio del voluntario (Figma MOB · HOME 01 y 01B con accesos de consulta para responsables). */
+export function HomeScreen() {
+  const navigation = useNavigation<Nav>();
+  const { colors, radius, spacing } = useTheme();
   const profile = useResource(() => getMyProfile(), []);
 
   return (
     <FormScreen>
+      <AppText muted>Espacio personal</AppText>
+      <View>
+        <AppText variant="title">Inicio</AppText>
+        <AppText muted>Un vistazo a tu participación.</AppText>
+      </View>
       {profile.loading ? (
         <ActivityIndicator accessibilityLabel="Cargando" />
       ) : null}
@@ -44,42 +57,56 @@ export function HomeScreen({ navigation }: Props) {
           onRetry={profile.reload}
         />
       ) : null}
-      {profile.data ? (
-        <AppText variant="title">Hola, {profile.data.firstName}</AppText>
-      ) : null}
-      <MenuItem
-        title="Actividades"
-        detail="Catálogo de actividades publicadas."
-        onPress={() => navigation.navigate('Catalog')}
-      />
-      <MenuItem
+      <View
+        style={[
+          styles.hero,
+          {
+            backgroundColor: colors.primarySoft,
+            borderColor: colors.primary,
+            borderRadius: radius.lg,
+            padding: spacing.md,
+          },
+        ]}
+      >
+        <AppText variant="overline" style={{ color: colors.success }}>
+          Tu espacio de voluntariado
+        </AppText>
+        <AppText variant="subtitle" style={styles.greeting}>
+          {profile.data
+            ? `¡Qué bueno verte, ${profile.data.firstName}!`
+            : '¡Qué bueno verte!'}
+        </AppText>
+        <AppText muted>
+          Sigue participando en nuestra comunidad. Explora actividades y mantén
+          tus avances organizados.
+        </AppText>
+        <AppButton
+          label="Explorar actividades"
+          onPress={() => navigation.navigate('Catalog')}
+        />
+      </View>
+      <Shortcut
         title="Calendario"
         detail="Actividades del mes, en hora de Bolivia."
         onPress={() => navigation.navigate('Calendar')}
       />
-      <MenuItem
+      <Shortcut
         title="Programas"
         detail="Programas de voluntariado activos."
         onPress={() => navigation.navigate('Programs')}
       />
       {profile.data && hasLeadership(profile.data) ? (
-        <MenuItem
+        <Shortcut
           title="A mi cargo"
-          detail="Programas y actividades que gestionas y tu rol en cada uno."
+          detail="Programas y actividades que gestionas y tu rol en cada uno. La gestión se hace en la consola web."
           onPress={() => navigation.navigate('MyPrograms')}
         />
       ) : null}
-      <MenuItem
-        title="Mi perfil"
-        detail="Tus datos, correo de acceso y correo institucional."
-        onPress={() => navigation.navigate('Profile')}
-      />
-      <LinkButton
-        label="Cerrar sesión"
-        onPress={() => {
-          signOut();
-        }}
-      />
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { gap: 10, borderWidth: 1 },
+  greeting: { fontSize: 22 },
+});

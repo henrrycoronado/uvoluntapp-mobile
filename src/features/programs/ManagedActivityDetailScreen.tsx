@@ -58,7 +58,11 @@ export function ManagedActivityDetailScreen({ route }: Props) {
           {MODALITY_LABEL[a.modality]}
           {a.location ? ` · ${a.location}` : ''}
         </AppText>
-        <AppText>Cupo: {a.capacity ?? 'sin límite'}</AppText>
+        {a.requiresRegistration ? (
+          <AppText>Cupo: {a.capacity ?? 'sin límite'}</AppText>
+        ) : (
+          <AppText>Sin inscripción previa</AppText>
+        )}
         {a.cancellationReason ? (
           <AppText>Motivo de cancelación: {a.cancellationReason}</AppText>
         ) : null}

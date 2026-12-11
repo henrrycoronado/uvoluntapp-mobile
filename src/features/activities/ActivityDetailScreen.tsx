@@ -9,12 +9,13 @@ import {
   ACTIVITY_STATUS_LABEL,
   MODALITY_LABEL,
 } from '../../shared/format/labels';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { imageUri } from '../../shared/api/images';
 import {
   AppText,
   Card,
   FormScreen,
+  LinkButton,
   RemoteImage,
   StatusMessage,
 } from '../../ui';
@@ -66,7 +67,16 @@ export function ActivityDetailScreen({ route }: Props) {
   }
 
   const a = activity.data;
-  const groups = a.participation?.groups ?? [];
+  // Una actividad SIMPLE (sin inscripción previa) no tiene grupos ni cupos (HU-M2-05).
+  const groups = a.requiresRegistration ? a.participation?.groups ?? [] : [];
+  const latitude = a.participation?.latitude;
+  const longitude = a.participation?.longitude;
+  const hasMap = latitude != null && longitude != null;
+  const capacity = !a.requiresRegistration
+    ? null
+    : groups.length
+    ? 'Por grupo'
+    : a.capacity ?? 'Sin límite de cupo';
   return (
     <FormScreen>
       {a.imageUrl ? (
@@ -91,7 +101,17 @@ export function ActivityDetailScreen({ route }: Props) {
         />
         <Row label="Modalidad" value={MODALITY_LABEL[a.modality]} />
         <Row label="Lugar" value={a.location} />
-        <Row label="Cupo" value={a.capacity ?? 'Sin límite de cupo'} />
+        {hasMap ? (
+          <LinkButton
+            label="Ver ubicación en el mapa"
+            onPress={() => {
+              Linking.openURL(
+                `geo:${latitude},${longitude}?q=${latitude},${longitude}`,
+              ).catch(() => undefined);
+            }}
+          />
+        ) : null}
+        <Row label="Cupo" value={capacity} />
         <Row label="Horas previstas" value={a.expectedHours} />
         <Row
           label="Inscripción previa"
@@ -117,6 +137,11 @@ export function ActivityDetailScreen({ route }: Props) {
       {groups.length ? (
         <Card>
           <AppText variant="subtitle">Grupos y turnos</AppText>
+          <AppText variant="caption" muted>
+            {a.participation?.allowMultipleGroups
+              ? 'Multirregistro habilitado: puedes inscribirte en varios grupos si sus horarios no se solapan.'
+              : 'Solo puedes inscribirte en un grupo.'}
+          </AppText>
           {groups.map(g => (
             <AppText key={g.id}>
               {g.name} · {formatRange(g.startsAt, g.endsAt)}
