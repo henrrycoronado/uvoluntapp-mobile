@@ -18,6 +18,15 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChangeEmail'>;
 
+/** Contraseña actual incorrecta: 403 INVALID_PASSWORD, la sesión sigue vigente (un 401 la cerraría). */
+function isInvalidPassword(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 403 &&
+    error.problem?.code === 'INVALID_PASSWORD'
+  );
+}
+
 /** Cambio del correo de acceso con contraseña y código enviado al correo nuevo (HU-M1-13). */
 export function ChangeEmailScreen({ navigation }: Props) {
   const [step, setStep] = useState<'request' | 'verify'>('request');
@@ -51,10 +60,9 @@ export function ChangeEmailScreen({ navigation }: Props) {
     } catch (error) {
       setMessage({
         kind: 'error',
-        text:
-          error instanceof ApiError && error.status === 401
-            ? 'La contraseña no es correcta.'
-            : commonMessage(error),
+        text: isInvalidPassword(error)
+          ? 'La contraseña no es correcta.'
+          : commonMessage(error),
       });
     } finally {
       setBusy(false);
