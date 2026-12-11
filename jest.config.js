@@ -3,6 +3,11 @@
  *   npm run test:module -- M1      (equivale a jest --selectProjects M1)
  * "npm test" ejecuta todos. Una prueba nueva sin módulo cae en "SinModulo" y se ejecuta igual.
  */
+// Valores de prueba para las variables de '@env' cuando no hay .env (por ejemplo, en la CI).
+process.env.GOOGLE_WEB_CLIENT_ID =
+  process.env.GOOGLE_WEB_CLIENT_ID ||
+  'test-web-client-id.apps.googleusercontent.com';
+
 const base = {
   preset: '@react-native/jest-preset',
   setupFiles: ['<rootDir>/jest.setup.js'],

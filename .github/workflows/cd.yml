@@ -44,6 +44,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Compilar el APK de prueba
         working-directory: android
+        env:
+          # Variables del repositorio (públicas): URL de la API del entorno de pruebas y client ID Web de Google.
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: ./gradlew assembleRelease --no-daemon
       - name: upload-apk
         uses: actions/upload-artifact@v4
@@ -81,6 +85,8 @@ jobs:
       - name: Compilar el paquete firmado
         working-directory: android
         env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           UVOLUNTAPP_STORE_FILE: ${{ runner.temp }}/release.keystore
           UVOLUNTAPP_STORE_PASSWORD: ${{ secrets.UVOLUNTAPP_STORE_PASSWORD }}
           UVOLUNTAPP_KEY_ALIAS: ${{ secrets.UVOLUNTAPP_KEY_ALIAS }}

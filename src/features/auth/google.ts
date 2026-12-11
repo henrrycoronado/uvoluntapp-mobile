@@ -20,6 +20,11 @@ export class GoogleSignInError extends Error {
  * o null si la persona canceló. La API valida el token; aquí no se decide nada.
  */
 export async function requestGoogleIdToken(): Promise<string | null> {
+  if (!GOOGLE_WEB_CLIENT_ID) {
+    throw new GoogleSignInError(
+      'El acceso con Google no está configurado en esta versión de la app.',
+    );
+  }
   if (!configured) {
     GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
     configured = true;
