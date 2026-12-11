@@ -22,6 +22,7 @@ import {
   phoneError,
   requiredError,
 } from '../auth/validation';
+import { ProfilePhoto } from './ProfilePhoto';
 import { activeRoles } from './roles';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
@@ -101,6 +102,14 @@ export function ProfileScreen({ navigation }: Props) {
   return (
     <FormScreen>
       <AppText variant="title">Mi perfil</AppText>
+      <ProfilePhoto
+        imageUrl={data.imageUrl}
+        initials={`${data.firstName.charAt(0)}${data.lastName.charAt(
+          0,
+        )}`.toUpperCase()}
+        onChanged={profile.reload}
+        onMessage={setMessage}
+      />
       <FormMessage message={message} />
       <TextField
         label="Nombres"

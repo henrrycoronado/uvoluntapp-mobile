@@ -9,7 +9,15 @@ import {
   ACTIVITY_STATUS_LABEL,
   MODALITY_LABEL,
 } from '../../shared/format/labels';
-import { AppText, Card, FormScreen, StatusMessage } from '../../ui';
+import { StyleSheet } from 'react-native';
+import { imageUri } from '../../shared/api/images';
+import {
+  AppText,
+  Card,
+  FormScreen,
+  RemoteImage,
+  StatusMessage,
+} from '../../ui';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ActivityDetail'>;
 
@@ -61,6 +69,13 @@ export function ActivityDetailScreen({ route }: Props) {
   const groups = a.participation?.groups ?? [];
   return (
     <FormScreen>
+      {a.imageUrl ? (
+        <RemoteImage
+          uri={imageUri(a.imageUrl, false)}
+          style={styles.image}
+          accessibilityLabel={`Imagen de ${a.title}`}
+        />
+      ) : null}
       <AppText variant="title">{a.title}</AppText>
       <AppText muted>
         {a.programName ?? a.groupLabel ?? 'Actividad libre'}
@@ -113,3 +128,7 @@ export function ActivityDetailScreen({ route }: Props) {
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  image: { width: '100%', height: 200, borderRadius: 12 },
+});
