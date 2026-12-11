@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { FUTURE, jsonResponse } from '../../../shared/testing/testUtils';
 import { renderScreen } from '../../../shared/testing/renderScreen';
 import { SessionManager } from '../../../shared/session/sessionManager';
@@ -44,6 +44,27 @@ describe('CatalogScreen (HU-M2-08)', () => {
     expect(
       screen.getByText('martes 15 de diciembre de 2026, 08:00 a 12:00'),
     ).toBeTruthy();
+  });
+
+  it('filtra por estado público y vuelve a pedir el catálogo', async () => {
+    const fetchMock = jest.fn((url: string) => Promise.resolve(route(url)));
+    await renderScreen(
+      'Catalog',
+      CatalogScreen,
+      undefined,
+      fetchMock,
+      signedIn(),
+    );
+    await screen.findByText('Visita al hogar de ancianos');
+    expect(screen.getByText('Todos los estados')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Canceladas'));
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(([u]) =>
+          String(u).includes('status=CANCELLED'),
+        ),
+      ).toBe(true),
+    );
   });
 
   it('muestra el estado sin conexión con opción de reintentar', async () => {

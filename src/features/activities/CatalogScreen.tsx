@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import {
@@ -15,11 +15,21 @@ import { PeriodFilter } from './PeriodFilter';
 type Props = NativeStackScreenProps<RootStackParamList, 'Catalog'>;
 const PAGE_SIZE = 20;
 
+/** Estados públicos del catálogo (HU-M2-08): nunca borradores. */
+const STATUS_FILTERS: { label: string; value?: string }[] = [
+  { label: 'Todos los estados' },
+  { label: 'Próximas', value: 'PUBLISHED' },
+  { label: 'En ejecución', value: 'IN_PROGRESS' },
+  { label: 'Finalizadas', value: 'FINISHED' },
+  { label: 'Canceladas', value: 'CANCELLED' },
+];
+
 /** Catálogo de actividades publicadas con filtros por periodo y programa (HU-M2-08). */
 export function CatalogScreen({ navigation, route }: Props) {
   const [programId, setProgramId] = useState(route.params?.programId);
   const programName = route.params?.programName;
   const [periodId, setPeriodId] = useState<string | undefined>();
+  const [status, setStatus] = useState<string | undefined>();
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<CatalogActivitySummary[]>([]);
   const periods = useResource(() => listCatalogPeriods(), []);
@@ -30,8 +40,9 @@ export function CatalogScreen({ navigation, route }: Props) {
         pageSize: String(PAGE_SIZE),
         periodId,
         programId,
+        status,
       }),
-    [page, periodId, programId],
+    [page, periodId, programId, status],
   );
 
   useEffect(() => {
@@ -57,6 +68,23 @@ export function CatalogScreen({ navigation, route }: Props) {
         selected={periodId}
         onSelect={changePeriod}
       />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+      >
+        {STATUS_FILTERS.map(f => (
+          <Chip
+            key={f.label}
+            label={f.label}
+            selected={status === f.value}
+            onPress={() => {
+              setPage(1);
+              setStatus(f.value);
+            }}
+          />
+        ))}
+      </ScrollView>
       {programId ? (
         <Chip
           label={`Programa: ${programName ?? 'seleccionado'} ✕`}
@@ -97,3 +125,7 @@ export function CatalogScreen({ navigation, route }: Props) {
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  chips: { gap: 8 },
+});
