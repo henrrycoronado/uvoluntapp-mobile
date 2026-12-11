@@ -1,6 +1,7 @@
 /**
  * Tokens del sistema de diseño, tomados de Figma SistemaPastoral (variables --uva-*,
- * página 09 · Prototipos Móvil). Solo tema claro, como el diseño.
+ * página 09 · Prototipos Móvil). El tema claro es el del Figma y el de inicio; el oscuro
+ * sigue los mismos tokens que la web.
  */
 export const colors = {
   primary: '#FFD700', // --uva-action-primary
@@ -18,7 +19,28 @@ export const colors = {
   errorBackground: '#FCEAE8',
   warning: '#8A5A00',
   warningBackground: '#FFF4DB',
-} as const;
+};
+
+export type Colors = { [K in keyof typeof colors]: string };
+
+/** Tema oscuro: mismas claves, los valores del tema oscuro de la web. */
+export const darkColors: Colors = {
+  primary: '#FFD700',
+  onPrimary: '#18181B',
+  primarySoft: '#3A3320',
+  background: '#1E1E1E',
+  surface: '#2A2A2A',
+  text: '#FFFFFF',
+  textMuted: '#A0A0A0',
+  border: '#3A3A3A',
+  link: '#4ADE80',
+  success: '#4ADE80',
+  successBackground: '#173A26',
+  error: '#F87171',
+  errorBackground: '#3B1D1B',
+  warning: '#FBBF24',
+  warningBackground: '#3A2E12',
+};
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
@@ -36,5 +58,4 @@ export const typography = {
   },
 } as const;
 
-export type Colors = typeof colors;
 export type TypographyVariant = keyof typeof typography;

@@ -1,6 +1,10 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ActivityDetailScreen } from '../../features/activities/ActivityDetailScreen';
 import { CalendarScreen } from '../../features/activities/CalendarScreen';
@@ -21,7 +25,7 @@ import { ManagedActivityDetailScreen } from '../../features/programs/ManagedActi
 import { MyProgramsScreen } from '../../features/programs/MyProgramsScreen';
 import { ProgramsScreen } from '../../features/programs/ProgramsScreen';
 import { useSession } from '../../shared/session/SessionProvider';
-import { colors } from '../../ui';
+import { useTheme } from '../../ui';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
 
@@ -30,6 +34,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 /** Sesión restaurada => pantallas del voluntario; sin sesión (o refresh fallido) => acceso. */
 export function RootNavigator() {
   const { status } = useSession();
+  const { colors, mode } = useTheme();
 
   if (status === 'loading') {
     return (
@@ -40,7 +45,7 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={mode === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack.Navigator
         screenOptions={{
           headerShadowVisible: false,
