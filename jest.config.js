@@ -11,6 +11,17 @@ process.env.GOOGLE_WEB_CLIENT_ID =
 const base = {
   preset: '@react-native/jest-preset',
   setupFiles: ['<rootDir>/jest.setup.js'],
+  // Cobertura: npm run test:coverage (resumen en consola e informe HTML en coverage/).
+  collectCoverageFrom: [
+    '<rootDir>/src/**/*.{ts,tsx}',
+    '!<rootDir>/src/**/__tests__/**',
+    '!<rootDir>/src/shared/testing/**',
+    '!<rootDir>/src/shared/api/generated/**',
+    '!<rootDir>/src/types/**',
+    // react-native-dotenv no admite la instrumentación de cobertura en los archivos que importan '@env'.
+    '!<rootDir>/src/shared/config/env.ts',
+  ],
+  coveragePathIgnorePatterns: ['/node_modules/', '/src/shared/config/env.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|@react-native-google-signin|react-native-.*)/)',

@@ -66,7 +66,13 @@ export function ActivityDetailScreen({ route }: Props) {
   }
 
   const a = activity.data;
-  const groups = a.participation?.groups ?? [];
+  // Una actividad SIMPLE (sin inscripción previa) no tiene grupos ni cupos (HU-M2-05).
+  const groups = a.requiresRegistration ? a.participation?.groups ?? [] : [];
+  const capacity = !a.requiresRegistration
+    ? null
+    : groups.length
+    ? 'Por grupo'
+    : a.capacity ?? 'Sin límite de cupo';
   return (
     <FormScreen>
       {a.imageUrl ? (
@@ -91,7 +97,7 @@ export function ActivityDetailScreen({ route }: Props) {
         />
         <Row label="Modalidad" value={MODALITY_LABEL[a.modality]} />
         <Row label="Lugar" value={a.location} />
-        <Row label="Cupo" value={a.capacity ?? 'Sin límite de cupo'} />
+        <Row label="Cupo" value={capacity} />
         <Row label="Horas previstas" value={a.expectedHours} />
         <Row
           label="Inscripción previa"
