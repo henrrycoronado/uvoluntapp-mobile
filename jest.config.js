@@ -1,8 +1,60 @@
-module.exports = {
+/**
+ * Pruebas de componentes agrupadas por módulo del producto (proyectos de Jest):
+ *   npm run test:module -- M1      (equivale a jest --selectProjects M1)
+ * "npm test" ejecuta todos. Una prueba nueva sin módulo cae en "SinModulo" y se ejecuta igual.
+ */
+const base = {
   preset: '@react-native/jest-preset',
   setupFiles: ['<rootDir>/jest.setup.js'],
   testPathIgnorePatterns: ['/node_modules/', '/android/', '/ios/'],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-.*)/)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|@react-native-google-signin|react-native-.*)/)',
+  ],
+};
+
+const modules = {
+  // M1 · Usuarios y roles contextuales (acceso, registro, recuperación, perfil)
+  M1: [
+    '<rootDir>/src/features/auth/**/*.test.{ts,tsx}',
+    '<rootDir>/src/features/profile/**/*.test.{ts,tsx}',
+  ],
+  // M2 · Programas, actividades, catálogo y calendario
+  M2: [
+    '<rootDir>/src/features/activities/**/*.test.{ts,tsx}',
+    '<rootDir>/src/features/programs/**/*.test.{ts,tsx}',
+    '<rootDir>/src/shared/format/**/*.test.{ts,tsx}',
+  ],
+  // Transversal: navegación, sesión segura y cliente HTTP
+  Core: [
+    '<rootDir>/src/app/**/*.test.{ts,tsx}',
+    '<rootDir>/src/shared/api/**/*.test.{ts,tsx}',
+    '<rootDir>/src/shared/session/**/*.test.{ts,tsx}',
+  ],
+};
+
+const assigned = Object.values(modules).flat();
+
+module.exports = {
+  projects: [
+    ...Object.entries(modules).map(([displayName, testMatch]) => ({
+      ...base,
+      displayName,
+      testMatch,
+    })),
+    {
+      ...base,
+      displayName: 'SinModulo',
+      testMatch: ['<rootDir>/src/**/*.test.{ts,tsx}'],
+      // Excluye lo que ya pertenece a un módulo para no ejecutarlo dos veces.
+      testPathIgnorePatterns: [
+        ...base.testPathIgnorePatterns,
+        ...assigned.map(glob =>
+          glob
+            .replace('<rootDir>/', '')
+            .replace('/**/*.test.{ts,tsx}', '/')
+            .replace('*.test.{ts,tsx}', ''),
+        ),
+      ],
+    },
   ],
 };

@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ActivityDetailScreen } from '../../features/activities/ActivityDetailScreen';
 import { CalendarScreen } from '../../features/activities/CalendarScreen';
 import { CatalogScreen } from '../../features/activities/CatalogScreen';
+import { CompleteGoogleProfileScreen } from '../../features/auth/screens/CompleteGoogleProfileScreen';
 import { CompleteRegistrationScreen } from '../../features/auth/screens/CompleteRegistrationScreen';
 import { CreatePasswordScreen } from '../../features/auth/screens/CreatePasswordScreen';
 import { ForgotPasswordScreen } from '../../features/auth/screens/ForgotPasswordScreen';
@@ -140,6 +141,11 @@ export function RootNavigator() {
               name="CreatePassword"
               component={CreatePasswordScreen}
               options={{ title: 'Crear contraseña' }}
+            />
+            <Stack.Screen
+              name="CompleteGoogleProfile"
+              component={CompleteGoogleProfileScreen}
+              options={{ title: 'Completar datos' }}
             />
           </>
         )}

@@ -18,6 +18,12 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   ResetPassword: { email: string };
   CreatePassword: { email: string };
+  CompleteGoogleProfile: {
+    idToken: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+  };
   // Con sesión
   Home: undefined;
   Profile: undefined;

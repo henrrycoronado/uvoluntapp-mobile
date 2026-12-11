@@ -12,6 +12,7 @@ import {
 } from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
 import { commonMessage, problemField } from '../messages';
+import { useGoogleAuth } from '../useGoogleAuth';
 import { LIMITS, collectErrors, emailError } from '../validation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SignIn'>;
@@ -25,6 +26,7 @@ export function SignInScreen({ navigation }: Props) {
   );
   const [message, setMessage] = useState<Message>(null);
   const [submitting, setSubmitting] = useState(false);
+  const google = useGoogleAuth(setMessage);
 
   async function submit() {
     setMessage(null);
@@ -125,6 +127,11 @@ export function SignInScreen({ navigation }: Props) {
           submit();
         }}
         loading={submitting}
+      />
+      <AppButton
+        label="Continuar con Google"
+        onPress={google.start}
+        loading={google.busy}
       />
       <LinkButton
         label="¿Olvidaste tu contraseña?"
