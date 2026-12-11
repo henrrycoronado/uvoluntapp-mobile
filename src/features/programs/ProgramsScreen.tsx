@@ -4,7 +4,15 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import { listCatalogPrograms } from '../../shared/api';
 import { useResource } from '../../shared/hooks/useResource';
-import { AppText, Card, FormScreen, StatusMessage } from '../../ui';
+import { StyleSheet } from 'react-native';
+import { imageUri } from '../../shared/api/images';
+import {
+  AppText,
+  Card,
+  FormScreen,
+  RemoteImage,
+  StatusMessage,
+} from '../../ui';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Programs'>;
 
@@ -41,6 +49,13 @@ export function ProgramsScreen({ navigation }: Props) {
             })
           }
         >
+          {p.imageUrl ? (
+            <RemoteImage
+              uri={imageUri(p.imageUrl)}
+              style={styles.image}
+              accessibilityLabel={`Portada de ${p.name}`}
+            />
+          ) : null}
           <AppText variant="subtitle">{p.name}</AppText>
           {p.description ? <AppText>{p.description}</AppText> : null}
           {p.referenceSchedule ? (
@@ -58,3 +73,7 @@ export function ProgramsScreen({ navigation }: Props) {
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  image: { width: '100%', height: 140, borderRadius: 8 },
+});

@@ -1,5 +1,7 @@
 import React from 'react';
-import { AppText, Card } from '../../ui';
+import { StyleSheet } from 'react-native';
+import { imageUri } from '../../shared/api/images';
+import { AppText, Card, RemoteImage } from '../../ui';
 import { formatRange } from '../../shared/format/boliviaTime';
 import {
   ACTIVITY_STATUS_LABEL,
@@ -16,6 +18,7 @@ interface Props {
     modality: 'IN_PERSON' | 'VIRTUAL' | 'HYBRID';
     location?: string;
     status: string;
+    imageUrl?: string;
   };
   onPress(): void;
 }
@@ -25,6 +28,13 @@ export function ActivityCard({ activity, onPress }: Props) {
     activity.programName ?? activity.groupLabel ?? 'Actividad libre';
   return (
     <Card onPress={onPress} accessibilityLabel={activity.title}>
+      {activity.imageUrl ? (
+        <RemoteImage
+          uri={imageUri(activity.imageUrl)}
+          style={styles.image}
+          accessibilityLabel={`Imagen de ${activity.title}`}
+        />
+      ) : null}
       <AppText variant="subtitle">{activity.title}</AppText>
       <AppText muted>{origin}</AppText>
       <AppText>{formatRange(activity.startsAt, activity.endsAt)}</AppText>
@@ -38,3 +48,7 @@ export function ActivityCard({ activity, onPress }: Props) {
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  image: { width: '100%', height: 140, borderRadius: 8 },
+});

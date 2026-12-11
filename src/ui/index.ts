@@ -10,3 +10,4 @@ export * from './components/Notice';
 export * from './components/FormScreen';
 export * from './components/Card';
 export * from './components/Chip';
+export * from './components/RemoteImage';
