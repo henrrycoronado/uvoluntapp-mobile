@@ -35,9 +35,16 @@ Verificar: `apksigner verify --print-certs app-release.apk`.
 
 ## Compilar en un teléfono por USB
 
-Java 17 se gestiona con asdf (`.tool-versions`). Con el teléfono conectado y la depuración USB autorizada:
+Java 17 se gestiona con asdf (`.tool-versions`). La configuración va en `.env` (copia de `.env.example`, no se versiona): `API_BASE_URL` y `GOOGLE_WEB_CLIENT_ID`. La API local corre en Docker Compose desde `uvoluntapp-backend`.
+
+Con el teléfono conectado y la depuración USB autorizada:
 
 ```bash
 adb reverse tcp:5207 tcp:5207   # la app llega a la API local en localhost:5207
-npm run android
+adb reverse tcp:8081 tcp:8081   # Metro, para el APK de depuración
+npm start                       # en otra terminal: npm run android
 ```
+
+Por wifi, en lugar de `adb reverse` pon en `API_BASE_URL` la IP del equipo en la red local (por ejemplo `http://192.168.1.50:5207/api/v1`). Después de cambiar `.env`, reinicia Metro con `npm start -- --reset-cache`.
+
+En la CD, el APK toma `API_BASE_URL` y `GOOGLE_WEB_CLIENT_ID` de las variables del repositorio (Settings → Variables).
