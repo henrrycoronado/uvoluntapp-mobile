@@ -15,14 +15,14 @@ import { ResetPasswordScreen } from '../../features/auth/screens/ResetPasswordSc
 import { SignInScreen } from '../../features/auth/screens/SignInScreen';
 import { VerifyOtpScreen } from '../../features/auth/screens/VerifyOtpScreen';
 import { ChangeEmailScreen } from '../../features/profile/ChangeEmailScreen';
-import { HomeScreen } from '../../features/profile/HomeScreen';
 import { InstitutionalEmailScreen } from '../../features/profile/InstitutionalEmailScreen';
-import { ProfileScreen } from '../../features/profile/ProfileScreen';
 import { ManagedActivitiesScreen } from '../../features/programs/ManagedActivitiesScreen';
 import { ManagedActivityDetailScreen } from '../../features/programs/ManagedActivityDetailScreen';
 import { MyProgramsScreen } from '../../features/programs/MyProgramsScreen';
 import { ProgramsScreen } from '../../features/programs/ProgramsScreen';
 import { useSession } from '../../shared/session/SessionProvider';
+import { colors } from '../../ui';
+import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -41,13 +41,20 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator>
+      <Stack.Navigator
+        screenOptions={{
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         {status === 'authenticated' ? (
           <>
             <Stack.Screen
-              name="Home"
-              component={HomeScreen}
-              options={{ title: 'Inicio' }}
+              name="Main"
+              component={MainTabs}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
               name="Catalog"
@@ -68,11 +75,6 @@ export function RootNavigator() {
               name="ActivityDetail"
               component={ActivityDetailScreen}
               options={{ title: 'Actividad' }}
-            />
-            <Stack.Screen
-              name="Profile"
-              component={ProfileScreen}
-              options={{ title: 'Mi perfil' }}
             />
             <Stack.Screen
               name="ChangeEmail"

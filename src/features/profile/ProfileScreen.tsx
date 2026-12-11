@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import { getMyProfile, updateMyProfile } from '../../shared/api';
 import { useResource } from '../../shared/hooks/useResource';
+import { useSession } from '../../shared/session/SessionProvider';
 import { ROLE_LABEL } from '../../shared/format/labels';
 import {
   AppButton,
@@ -25,11 +27,13 @@ import {
 import { ProfilePhoto } from './ProfilePhoto';
 import { activeRoles } from './roles';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
+type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Field = 'firstName' | 'lastName' | 'phone';
 
 /** Perfil propio (HU-M1-05): solo se editan los campos que la API permite. */
-export function ProfileScreen({ navigation }: Props) {
+export function ProfileScreen() {
+  const navigation = useNavigation<Nav>();
+  const { signOut } = useSession();
   const profile = useResource(() => getMyProfile(), []);
   const [form, setForm] = useState<Record<Field, string>>({
     firstName: '',
@@ -176,6 +180,13 @@ export function ProfileScreen({ navigation }: Props) {
           ))}
         </Card>
       ) : null}
+      <AppButton
+        label="Cerrar sesión"
+        variant="outline"
+        onPress={() => {
+          signOut();
+        }}
+      />
     </FormScreen>
   );
 }

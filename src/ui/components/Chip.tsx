@@ -21,8 +21,8 @@ export function Chip({ label, selected, onPress }: Props) {
         styles.base,
         {
           borderRadius: radius.lg,
-          borderColor: selected ? colors.primary : colors.border,
-          backgroundColor: selected ? colors.primary : colors.background,
+          borderColor: selected ? colors.text : colors.border,
+          backgroundColor: selected ? colors.text : colors.surface,
           paddingVertical: spacing.xs,
           paddingHorizontal: spacing.md,
         },
@@ -30,7 +30,7 @@ export function Chip({ label, selected, onPress }: Props) {
     >
       <AppText
         variant="caption"
-        style={{ color: selected ? colors.onPrimary : colors.text }}
+        style={{ color: selected ? colors.surface : colors.text }}
       >
         {label}
       </AppText>

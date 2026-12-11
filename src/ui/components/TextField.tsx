@@ -25,7 +25,7 @@ export function TextField({ label, error, hint, ...input }: Props) {
           styles.input,
           {
             borderColor: error ? colors.error : colors.border,
-            borderRadius: radius.sm,
+            borderRadius: radius.md,
             paddingHorizontal: spacing.md,
             color: colors.text,
             backgroundColor:

@@ -1,15 +1,19 @@
 /**
- * Tokens base del sistema de diseño.
- * Provisionales: alinear con Figma cuando se enlace el archivo de diseño de la tarea.
+ * Tokens del sistema de diseño, tomados de Figma SistemaPastoral (variables --uva-*,
+ * página 09 · Prototipos Móvil). Solo tema claro, como el diseño.
  */
 export const colors = {
-  primary: '#1B4F9C',
-  onPrimary: '#FFFFFF',
-  background: '#FFFFFF',
-  surface: '#F4F6FA',
-  text: '#14213D',
-  textMuted: '#5B6472',
-  border: '#D5DAE3',
+  primary: '#FFD700', // --uva-action-primary
+  onPrimary: '#18181B', // --uva-text-on-accent
+  primarySoft: '#FFF8DC', // fondo del bloque de bienvenida
+  background: '#F9F9F9', // --uva-background-canvas
+  surface: '#FFFFFF', // --uva-background-surface
+  text: '#18181B', // --uva-text-primary
+  textMuted: '#71717A', // --uva-text-secondary
+  border: '#D4D4D8', // --uva-border-default
+  link: '#176D43', // --uva-status-success-fg (enlaces y acentos verdes)
+  success: '#176D43',
+  successBackground: '#E8F5EE',
   error: '#B3261E',
   errorBackground: '#FCEAE8',
   warning: '#8A5A00',
@@ -17,13 +21,19 @@ export const colors = {
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
-export const radius = { sm: 6, md: 12, lg: 20 } as const;
+export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
 
 export const typography = {
-  title: { fontSize: 24, fontWeight: '700' },
-  subtitle: { fontSize: 18, fontWeight: '600' },
-  body: { fontSize: 16, fontWeight: '400' },
-  caption: { fontSize: 13, fontWeight: '400' },
+  title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.3 },
+  subtitle: { fontSize: 17, fontWeight: '700' },
+  body: { fontSize: 15, fontWeight: '400' },
+  caption: { fontSize: 12, fontWeight: '400' },
+  overline: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
 } as const;
 
 export type Colors = typeof colors;

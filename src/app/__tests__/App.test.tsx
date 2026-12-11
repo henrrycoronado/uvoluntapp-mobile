@@ -21,7 +21,7 @@ describe('navegación según sesión', () => {
   it('sin sesión muestra inicio de sesión', async () => {
     await renderApp(new SessionManager(memoryStorage(null)));
     expect(
-      await screen.findByText('Inicia sesión para continuar.'),
+      await screen.findByText('Inicia sesión para continuar participando.'),
     ).toBeTruthy();
   });
 
@@ -36,6 +36,6 @@ describe('navegación según sesión', () => {
       memoryStorage({ accessToken: 'a', refreshToken: 'r', expiresAt: FUTURE }),
     );
     await renderApp(m);
-    expect(await screen.findByText('Cerrar sesión')).toBeTruthy();
+    expect(await screen.findByText('Explorar actividades')).toBeTruthy();
   });
 });

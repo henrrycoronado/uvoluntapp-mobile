@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { ApiError, login } from '../../../shared/api';
@@ -6,6 +7,7 @@ import { useSession } from '../../../shared/session/SessionProvider';
 import {
   AppButton,
   AppText,
+  BrandHeader,
   FormScreen,
   LinkButton,
   TextField,
@@ -96,8 +98,9 @@ export function SignInScreen({ navigation }: Props) {
 
   return (
     <FormScreen>
-      <AppText variant="title">Uvoluntapp</AppText>
-      <AppText muted>Inicia sesión para continuar.</AppText>
+      <BrandHeader />
+      <AppText variant="title">Bienvenido de nuevo</AppText>
+      <AppText muted>Inicia sesión para continuar participando.</AppText>
       <FormMessage message={message} />
       <TextField
         label="Correo electrónico"
@@ -128,8 +131,12 @@ export function SignInScreen({ navigation }: Props) {
         }}
         loading={submitting}
       />
+      <AppText muted style={styles.center}>
+        o
+      </AppText>
       <AppButton
         label="Continuar con Google"
+        variant="outline"
         onPress={google.start}
         loading={google.busy}
       />
@@ -138,9 +145,11 @@ export function SignInScreen({ navigation }: Props) {
         onPress={() => navigation.navigate('ForgotPassword')}
       />
       <LinkButton
-        label="Crear una cuenta"
+        label="¿Aún no tienes una cuenta? Regístrate"
         onPress={() => navigation.navigate('Register')}
       />
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({ center: { textAlign: 'center' } });

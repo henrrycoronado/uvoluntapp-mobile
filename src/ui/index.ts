@@ -11,3 +11,4 @@ export * from './components/FormScreen';
 export * from './components/Card';
 export * from './components/Chip';
 export * from './components/RemoteImage';
+export * from './components/BrandHeader';
