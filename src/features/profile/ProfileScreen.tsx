@@ -15,6 +15,7 @@ import {
   LinkButton,
   StatusMessage,
   TextField,
+  useTheme,
 } from '../../ui';
 import { FormMessage, type Message } from '../auth/FormMessage';
 import { commonMessage } from '../auth/messages';
@@ -180,6 +181,7 @@ export function ProfileScreen() {
           ))}
         </Card>
       ) : null}
+      <ThemeChoice />
       <AppButton
         label="Cerrar sesión"
         variant="outline"
@@ -188,5 +190,20 @@ export function ProfileScreen() {
         }}
       />
     </FormScreen>
+  );
+}
+
+/** Preferencia de tema: empieza en claro y la elección queda guardada en el teléfono. */
+function ThemeChoice() {
+  const { mode, setMode } = useTheme();
+  return (
+    <Card>
+      <AppText variant="subtitle">Tema</AppText>
+      <AppButton
+        label={mode === 'dark' ? 'Usar tema claro' : 'Usar tema oscuro'}
+        variant="outline"
+        onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
+      />
+    </Card>
   );
 }
