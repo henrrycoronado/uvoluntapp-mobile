@@ -5,7 +5,15 @@ import {
   setInstitutionalEmail,
   verifyInstitutionalEmail,
 } from '../../shared/api';
-import { AppButton, AppText, FormScreen, TextField } from '../../ui';
+import {
+  AppButton,
+  AppText,
+  CodeBoxes,
+  FormScreen,
+  ScreenTitle,
+  TextField,
+  useTheme,
+} from '../../ui';
 import { FormMessage, type Message } from '../auth/FormMessage';
 import { codeMessage, commonMessage } from '../auth/messages';
 import {
@@ -19,6 +27,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'InstitutionalEmail'>;
 
 /** Verificación del correo institucional @ucb.edu.bo con código (HU-M1-13). */
 export function InstitutionalEmailScreen({ navigation }: Props) {
+  const { colors } = useTheme();
   const [step, setStep] = useState<'request' | 'verify'>('request');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -66,10 +75,10 @@ export function InstitutionalEmailScreen({ navigation }: Props) {
 
   return (
     <FormScreen>
-      <AppText variant="title">Correo institucional</AppText>
-      <AppText muted>
-        Verificar tu correo @ucb.edu.bo habilita los compromisos de horas.
-      </AppText>
+      <ScreenTitle
+        title="Verificar correo institucional"
+        subtitle="Confirma tu correo @ucb.edu.bo con un código. Con él podrás tener compromisos de horas sin una nueva aprobación."
+      />
       <FormMessage message={message} />
       {step === 'request' ? (
         <>
@@ -93,15 +102,16 @@ export function InstitutionalEmailScreen({ navigation }: Props) {
         </>
       ) : (
         <>
-          <TextField
-            label="Código"
-            value={code}
-            onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 6))}
-            error={error}
-            keyboardType="number-pad"
-            maxLength={6}
-            autoComplete="one-time-code"
-          />
+          <CodeBoxes label="Código" value={code} onChange={setCode} />
+          {error ? (
+            <AppText variant="caption" style={{ color: colors.error }}>
+              {error}
+            </AppText>
+          ) : (
+            <AppText variant="caption" muted>
+              Ingresa el código de 6 dígitos que enviamos al correo.
+            </AppText>
+          )}
           <AppButton
             label="Verificar"
             onPress={() => {

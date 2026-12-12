@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { deleteMeProfileImage, sessionManager } from '../../shared/api';
 import {
@@ -8,7 +8,7 @@ import {
   imageUri,
   uploadImage,
 } from '../../shared/api/images';
-import { AppText, LinkButton, RemoteImage } from '../../ui';
+import { AppText, RemoteImage, fonts, useTheme } from '../../ui';
 import type { Message } from '../auth/FormMessage';
 import { commonMessage } from '../auth/messages';
 
@@ -26,6 +26,7 @@ export function ProfilePhoto({
   onChanged,
   onMessage,
 }: Props) {
+  const { colors } = useTheme();
   const [headers, setHeaders] = useState<Record<string, string> | undefined>();
   const [busy, setBusy] = useState(false);
   // Cambia al subir una foto nueva para no mostrar la anterior desde la caché.
@@ -99,19 +100,33 @@ export function ProfilePhoto({
 
   const uri = imageUrl ? `${imageUri(imageUrl, true)}&v=${version}` : undefined;
   return (
-    <View style={styles.row}>
-      <RemoteImage
-        uri={headers ? uri : undefined}
-        headers={headers}
-        style={styles.avatar}
-        fallback={initials}
-        accessibilityLabel="Foto de perfil"
-      />
+    <View style={styles.root}>
+      {uri && headers ? (
+        <RemoteImage
+          uri={uri}
+          headers={headers}
+          style={styles.avatar}
+          fallback={initials}
+          accessibilityLabel="Foto de perfil"
+        />
+      ) : (
+        <View
+          accessibilityRole="image"
+          accessibilityLabel="Foto de perfil"
+          style={[
+            styles.avatar,
+            styles.initialsBox,
+            { backgroundColor: colors.success },
+          ]}
+        >
+          <AppText style={styles.initials}>{initials}</AppText>
+        </View>
+      )}
+      <AppText variant="caption" muted style={styles.center}>
+        Opcional · JPEG, PNG o WebP de hasta 5 MB.
+      </AppText>
       <View style={styles.actions}>
-        <AppText variant="caption" muted>
-          JPEG, PNG o WebP de hasta 5 MB.
-        </AppText>
-        <LinkButton
+        <SmallButton
           label={busy ? 'Guardando…' : imageUrl ? 'Cambiar foto' : 'Subir foto'}
           onPress={() => {
             pick();
@@ -119,7 +134,7 @@ export function ProfilePhoto({
           disabled={busy}
         />
         {imageUrl ? (
-          <LinkButton
+          <SmallButton
             label="Quitar foto"
             onPress={() => {
               remove();
@@ -132,8 +147,47 @@ export function ProfilePhoto({
   );
 }
 
+/** Botón blanco pequeño con borde, como "Cambiar foto" y "Quitar foto" del Figma. */
+function SmallButton({
+  label,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  onPress(): void;
+  disabled?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.small,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+        disabled && styles.inactive,
+      ]}
+    >
+      <AppText style={styles.smallLabel}>{label}</AppText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  root: { alignItems: 'center', gap: 10 },
   avatar: { width: 88, height: 88, borderRadius: 44 },
-  actions: { flex: 1, alignItems: 'flex-start' },
+  initialsBox: { alignItems: 'center', justifyContent: 'center' },
+  initials: { fontFamily: fonts.display, fontSize: 30, color: '#FFFFFF' },
+  center: { textAlign: 'center' },
+  actions: { flexDirection: 'row', gap: 12 },
+  small: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 18,
+  },
+  smallLabel: { fontFamily: fonts.semibold, fontSize: 13 },
+  inactive: { opacity: 0.5 },
 });

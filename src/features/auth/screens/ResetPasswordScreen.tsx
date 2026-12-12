@@ -5,9 +5,16 @@ import { forgotPassword, resetPassword } from '../../../shared/api';
 import {
   AppButton,
   AppText,
+  AuthFooter,
+  BrandHeader,
+  CodeBoxes,
   FormScreen,
   LinkButton,
+  Notice,
+  ScreenTitle,
+  StepLabel,
   TextField,
+  useTheme,
 } from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
 import { ResendCode } from '../ResendCode';
@@ -27,6 +34,7 @@ type Field = 'code' | 'password' | 'confirm';
 /** Restablece la contraseña con el código OTP del correo (HU-M1-09). */
 export function ResetPasswordScreen({ navigation, route }: Props) {
   const { email } = route.params;
+  const { colors } = useTheme();
   const [form, setForm] = useState<Record<Field, string>>({
     code: '',
     password: '',
@@ -38,6 +46,8 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
     text: 'Si existe una cuenta con ese correo, te enviamos un código de seis dígitos. Vence en 10 minutos y sirve una sola vez.',
   });
   const [done, setDone] = useState(false);
+  // Pasos 2 y 3 del Figma: primero el código y luego la contraseña nueva; la API los recibe juntos.
+  const [step, setStep] = useState<'code' | 'password'>('code');
   const [submitting, setSubmitting] = useState(false);
   const set = (field: Field) => (value: string) =>
     setForm(f => ({
@@ -64,19 +74,30 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
       setDone(true);
     } catch (error) {
       setMessage({ kind: 'error', text: codeMessage(error) });
+      setStep('code');
     } finally {
       setSubmitting(false);
     }
   }
 
+  function next() {
+    const found: Partial<Record<Field, string>> = {};
+    const codeProblem = codeError(form.code);
+    if (codeProblem) found.code = codeProblem;
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    setMessage(null);
+    setStep('password');
+  }
+
   if (done) {
     return (
-      <FormScreen>
-        <AppText variant="title">Contraseña actualizada</AppText>
-        <AppText>
-          Ya puedes entrar con tu contraseña nueva. Por seguridad cerramos las
-          sesiones abiertas en otros dispositivos.
-        </AppText>
+      <FormScreen safeTop>
+        <BrandHeader />
+        <ScreenTitle
+          title="Contraseña actualizada"
+          subtitle="Ya puedes entrar con tu contraseña nueva. Por seguridad cerramos las sesiones abiertas en otros dispositivos."
+        />
         <AppButton
           label="Iniciar sesión"
           onPress={() => navigation.navigate('SignIn')}
@@ -85,24 +106,57 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
     );
   }
 
+  if (step === 'code') {
+    return (
+      <FormScreen safeTop>
+        <BrandHeader />
+        <StepLabel label="Recuperar acceso · Paso 2 de 3" />
+        <ScreenTitle
+          title="Verifica tu identidad"
+          subtitle={`Introduce el código enviado a ${email} para continuar con la recuperación.`}
+        />
+        <FormMessage message={message} />
+        <CodeBoxes
+          label="Código de recuperación"
+          value={form.code}
+          onChange={set('code')}
+        />
+        {errors.code ? (
+          <AppText variant="caption" style={{ color: colors.error }}>
+            {errors.code}
+          </AppText>
+        ) : (
+          <AppText variant="caption" muted>
+            El código es temporal y de un solo uso.
+          </AppText>
+        )}
+        <Notice message="El código de recuperación se utiliza solo para restablecer la contraseña." />
+        <AppButton label="Verificar y continuar" onPress={next} />
+        <ResendCode
+          send={() => forgotPassword({ email })}
+          onMessage={setMessage}
+        />
+        <LinkButton
+          arrow="back"
+          label="Cambiar correo"
+          onPress={() => navigation.navigate('ForgotPassword')}
+        />
+        <AuthFooter />
+      </FormScreen>
+    );
+  }
+
   return (
-    <FormScreen>
-      <AppText variant="title">Crea una contraseña nueva</AppText>
-      <AppText muted>Correo: {email}</AppText>
+    <FormScreen safeTop>
+      <BrandHeader />
+      <StepLabel label="Recuperar acceso · Paso 3 de 3" />
+      <ScreenTitle
+        title="Nueva contraseña"
+        subtitle="Crea una nueva contraseña y confírmala."
+      />
       <FormMessage message={message} />
       <TextField
-        label="Código de recuperación"
-        value={form.code}
-        onChangeText={set('code')}
-        error={errors.code}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        maxLength={6}
-      />
-      <TextField
         label="Contraseña nueva"
-        hint={`Mínimo ${PASSWORD_MIN} caracteres.`}
         value={form.password}
         onChangeText={set('password')}
         error={errors.password}
@@ -119,21 +173,23 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
         secureTextEntry
         autoComplete="password-new"
       />
+      <AppText variant="caption" muted>
+        Las contraseñas deben coincidir y tener al menos {PASSWORD_MIN}{' '}
+        caracteres.
+      </AppText>
       <AppButton
-        label="Guardar contraseña"
+        label="Actualizar contraseña"
         onPress={() => {
           submit();
         }}
         loading={submitting}
       />
-      <ResendCode
-        send={() => forgotPassword({ email })}
-        onMessage={setMessage}
-      />
       <LinkButton
+        arrow="back"
         label="Volver a iniciar sesión"
         onPress={() => navigation.navigate('SignIn')}
       />
+      <AuthFooter />
     </FormScreen>
   );
 }

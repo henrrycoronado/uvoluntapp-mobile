@@ -8,6 +8,7 @@ async function fill(code: string) {
     screen.getByLabelText('Código de recuperación'),
     code,
   );
+  await fireEvent.press(screen.getByText('Verificar y continuar'));
   await fireEvent.changeText(
     screen.getByLabelText('Contraseña nueva'),
     'Nueva-Clave-2026',
@@ -16,7 +17,7 @@ async function fill(code: string) {
     screen.getByLabelText('Repite la contraseña'),
     'Nueva-Clave-2026',
   );
-  await fireEvent.press(screen.getByText('Guardar contraseña'));
+  await fireEvent.press(screen.getByText('Actualizar contraseña'));
 }
 
 describe('ResetPasswordScreen (HU-M1-09)', () => {
@@ -59,7 +60,9 @@ describe('ResetPasswordScreen (HU-M1-09)', () => {
     expect(
       await screen.findByText(/El código es incorrecto, venció o ya se usó/),
     ).toBeTruthy();
-    await fireEvent.press(screen.getByText('Guardar contraseña'));
+    // Con el código rechazado vuelve al paso del código.
+    await fireEvent.press(screen.getByText('Verificar y continuar'));
+    await fireEvent.press(screen.getByText('Actualizar contraseña'));
     expect(await screen.findByText(/Hiciste demasiados intentos/)).toBeTruthy();
   });
 
@@ -71,7 +74,11 @@ describe('ResetPasswordScreen (HU-M1-09)', () => {
       { email: 'ana@ucb.edu.bo' },
       fetchMock,
     );
-    await fill('12');
+    await fireEvent.changeText(
+      screen.getByLabelText('Código de recuperación'),
+      '12',
+    );
+    await fireEvent.press(screen.getByText('Verificar y continuar'));
     expect(await screen.findByText('El código tiene 6 dígitos.')).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
   });

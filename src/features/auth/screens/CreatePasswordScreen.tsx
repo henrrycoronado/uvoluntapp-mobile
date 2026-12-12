@@ -3,7 +3,19 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { setPassword } from '../../../shared/api';
 import { useSession } from '../../../shared/session/SessionProvider';
-import { AppButton, AppText, FormScreen, TextField } from '../../../ui';
+import {
+  AppButton,
+  AppText,
+  AuthFooter,
+  BrandHeader,
+  CodeBoxes,
+  FormScreen,
+  LinkButton,
+  ScreenTitle,
+  StepLabel,
+  TextField,
+  useTheme,
+} from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
 import { codeMessage } from '../messages';
 import {
@@ -20,6 +32,7 @@ type Field = 'code' | 'password' | 'confirm';
 
 /** Cuenta creada con Google que quiere entrar con contraseña: prueba su correo con un código. */
 export function CreatePasswordScreen({ navigation, route }: Props) {
+  const { colors } = useTheme();
   const { email } = route.params;
   const { signIn } = useSession();
   const [form, setForm] = useState<Record<Field, string>>({
@@ -68,22 +81,22 @@ export function CreatePasswordScreen({ navigation, route }: Props) {
   }
 
   return (
-    <FormScreen>
-      <AppText variant="title">Crea tu contraseña</AppText>
-      <AppText muted>Correo: {email}</AppText>
-      <FormMessage message={message} />
-      <TextField
-        label="Código"
-        value={form.code}
-        onChangeText={set('code')}
-        error={errors.code}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        maxLength={6}
+    <FormScreen safeTop>
+      <BrandHeader />
+      <StepLabel label="Cuenta con Google" />
+      <ScreenTitle
+        title="Crea tu contraseña"
+        subtitle={`Tu cuenta se creó con Google y no tiene contraseña. Escribe el código que enviamos a ${email}.`}
       />
+      <FormMessage message={message} />
+      <CodeBoxes label="Código" value={form.code} onChange={set('code')} />
+      {errors.code ? (
+        <AppText variant="caption" style={{ color: colors.error }}>
+          {errors.code}
+        </AppText>
+      ) : null}
       <TextField
         label="Contraseña nueva"
-        hint={`Mínimo ${PASSWORD_MIN} caracteres.`}
         value={form.password}
         onChangeText={set('password')}
         error={errors.password}
@@ -98,6 +111,10 @@ export function CreatePasswordScreen({ navigation, route }: Props) {
         maxLength={LIMITS.password}
         secureTextEntry
       />
+      <AppText variant="caption" muted>
+        Las contraseñas deben coincidir y tener al menos {PASSWORD_MIN}{' '}
+        caracteres.
+      </AppText>
       <AppButton
         label="Crear contraseña"
         onPress={() => {
@@ -105,6 +122,12 @@ export function CreatePasswordScreen({ navigation, route }: Props) {
         }}
         loading={submitting}
       />
+      <LinkButton
+        arrow="back"
+        label="Volver a iniciar sesión"
+        onPress={() => navigation.navigate('SignIn')}
+      />
+      <AuthFooter />
     </FormScreen>
   );
 }

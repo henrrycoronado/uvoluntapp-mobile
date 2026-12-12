@@ -4,7 +4,11 @@ import type { RootStackParamList } from '../../../app/navigation/types';
 import { forgotPassword } from '../../../shared/api';
 import {
   AppButton,
-  AppText,
+  AuthFooter,
+  BrandHeader,
+  Notice,
+  ScreenTitle,
+  StepLabel,
   FormScreen,
   LinkButton,
   TextField,
@@ -39,14 +43,16 @@ export function ForgotPasswordScreen({ navigation }: Props) {
   }
 
   return (
-    <FormScreen>
-      <AppText variant="title">¿Olvidaste tu contraseña?</AppText>
-      <AppText muted>
-        Indica tu correo y te enviaremos un código de seis dígitos para crear
-        una contraseña nueva.
-      </AppText>
+    <FormScreen safeTop>
+      <BrandHeader />
+      <StepLabel label="Recuperar acceso · Paso 1 de 3" />
+      <ScreenTitle
+        title="¿Olvidaste tu contraseña?"
+        subtitle="Escribe el correo asociado para solicitar un código de recuperación."
+      />
       <FormMessage message={message} />
       <TextField
+        inset
         label="Correo electrónico"
         placeholder="nombre@ucb.edu.bo"
         value={email}
@@ -57,10 +63,7 @@ export function ForgotPasswordScreen({ navigation }: Props) {
         autoCapitalize="none"
         autoComplete="email"
       />
-      <AppText variant="caption" muted>
-        Para proteger las cuentas, la respuesta no confirma si un correo está
-        registrado.
-      </AppText>
+      <Notice message="Si corresponde a una cuenta registrada, enviaremos un código. Por seguridad, la respuesta no revela si el correo existe." />
       <AppButton
         label="Enviar código"
         onPress={() => {
@@ -69,9 +72,11 @@ export function ForgotPasswordScreen({ navigation }: Props) {
         loading={submitting}
       />
       <LinkButton
+        arrow="back"
         label="Volver a iniciar sesión"
         onPress={() => navigation.navigate('SignIn')}
       />
+      <AuthFooter />
     </FormScreen>
   );
 }

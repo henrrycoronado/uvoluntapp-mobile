@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import {
@@ -8,9 +8,22 @@ import {
   type CatalogActivitySummary,
 } from '../../shared/api';
 import { useResource } from '../../shared/hooks/useResource';
-import { AppButton, AppText, Chip, FormScreen, StatusMessage } from '../../ui';
+import { imageUri } from '../../shared/api/images';
+import {
+  AppButton,
+  AppText,
+  Badge,
+  Card,
+  Chip,
+  FilterBar,
+  FormScreen,
+  Photo,
+  ScreenTitle,
+  StatusMessage,
+  type Filter,
+} from '../../ui';
 import { ActivityCard } from './ActivityCard';
-import { PeriodFilter } from './PeriodFilter';
+import { fallbackPhoto } from './visual';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Catalog'>;
 const PAGE_SIZE = 20;
@@ -18,16 +31,23 @@ const PAGE_SIZE = 20;
 /** Estados públicos del catálogo (HU-M2-08): nunca borradores. */
 const STATUS_FILTERS: { label: string; value?: string }[] = [
   { label: 'Todos los estados' },
-  { label: 'Próximas', value: 'PUBLISHED' },
+  { label: 'Publicadas', value: 'PUBLISHED' },
   { label: 'En ejecución', value: 'IN_PROGRESS' },
   { label: 'Finalizadas', value: 'FINISHED' },
   { label: 'Canceladas', value: 'CANCELLED' },
 ];
 
-/** Catálogo de actividades publicadas con filtros por periodo y programa (HU-M2-08). */
-export function CatalogScreen({ navigation, route }: Props) {
-  const [programId, setProgramId] = useState(route.params?.programId);
-  const programName = route.params?.programName;
+/**
+ * Actividades del catálogo (Figma EXPLORAR 03) con filtros de periodo y estado (HU-M2-08).
+ * Con un programa elegido es la ficha del programa (EXPLORAR 02).
+ */
+export function CatalogScreen({
+  navigation,
+  route,
+  embedded,
+}: Props & { embedded?: boolean }) {
+  const params = route.params;
+  const [programId, setProgramId] = useState(params?.programId);
   const [periodId, setPeriodId] = useState<string | undefined>();
   const [status, setStatus] = useState<string | undefined>();
   const [page, setPage] = useState(1);
@@ -52,49 +72,84 @@ export function CatalogScreen({ navigation, route }: Props) {
     }
   }, [result.data, page]);
 
-  const changePeriod = (id?: string) => {
-    setPage(1);
-    setPeriodId(id);
-  };
   const more = result.data
     ? result.data.meta.page < result.data.meta.totalPages
     : false;
+  const isProgram = !!programId && !embedded;
+  const periodFilter: Filter = {
+    title: 'Periodo',
+    options: [
+      { label: 'Todos los periodos' },
+      ...(periods.data ?? []).map(p => ({ label: p.label, value: p.id })),
+    ],
+    value: periodId,
+    onChange: id => {
+      setPage(1);
+      setPeriodId(id);
+    },
+  };
+  const statusFilter: Filter = {
+    title: 'Estado',
+    options: STATUS_FILTERS,
+    value: status,
+    onChange: value => {
+      setPage(1);
+      setStatus(value);
+    },
+  };
 
-  return (
-    <FormScreen>
-      <AppText variant="title">Actividades</AppText>
-      <PeriodFilter
-        periods={periods.data ?? []}
-        selected={periodId}
-        onSelect={changePeriod}
-      />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-      >
-        {STATUS_FILTERS.map(f => (
-          <Chip
-            key={f.label}
-            label={f.label}
-            selected={status === f.value}
-            onPress={() => {
-              setPage(1);
-              setStatus(f.value);
-            }}
+  const content = (
+    <>
+      {isProgram ? (
+        <>
+          <Photo
+            uri={
+              params?.programImageUrl
+                ? imageUri(params.programImageUrl)
+                : undefined
+            }
+            fallback={fallbackPhoto(programId)}
+            style={styles.cover}
+            accessibilityLabel={`Portada de ${
+              params?.programName ?? 'programa'
+            }`}
           />
-        ))}
-      </ScrollView>
-      {programId ? (
-        <Chip
-          label={`Programa: ${programName ?? 'seleccionado'} ✕`}
-          selected
-          onPress={() => {
-            setPage(1);
-            setProgramId(undefined);
-          }}
-        />
-      ) : null}
+          <Badge label="Activo" tone="success" />
+          <ScreenTitle
+            title={params?.programName ?? 'Programa'}
+            subtitle={params?.programDescription}
+          />
+          <AppText variant="subtitle">Actividades del programa</AppText>
+          <FilterBar filters={[periodFilter, statusFilter]} />
+        </>
+      ) : (
+        <>
+          {embedded ? null : (
+            <ScreenTitle
+              title="Actividades"
+              subtitle="Actividades publicadas de Pastoral."
+            />
+          )}
+          <FilterBar filters={[periodFilter, statusFilter]} />
+          {programId ? (
+            <Chip
+              label={`Programa: ${params?.programName ?? 'seleccionado'} ✕`}
+              selected
+              onPress={() => {
+                setPage(1);
+                setProgramId(undefined);
+              }}
+            />
+          ) : null}
+          {result.data ? (
+            <AppText variant="label" muted>
+              {result.data.meta.totalCount === 1
+                ? '1 actividad'
+                : `${result.data.meta.totalCount} actividades`}
+            </AppText>
+          ) : null}
+        </>
+      )}
       {result.error ? (
         <StatusMessage
           kind={result.error.kind}
@@ -103,14 +158,31 @@ export function CatalogScreen({ navigation, route }: Props) {
         />
       ) : null}
       {!result.loading && !result.error && items.length === 0 ? (
-        <AppText muted>
-          No hay actividades publicadas con estos filtros.
-        </AppText>
+        <Card style={styles.empty}>
+          <AppText variant="subtitle" style={styles.center}>
+            Sin resultados
+          </AppText>
+          <AppText muted style={styles.center}>
+            No hay actividades publicadas con estos filtros.
+          </AppText>
+          {periodId || status ? (
+            <AppButton
+              variant="outline"
+              label="Limpiar filtros"
+              onPress={() => {
+                setPage(1);
+                setPeriodId(undefined);
+                setStatus(undefined);
+              }}
+            />
+          ) : null}
+        </Card>
       ) : null}
       {items.map(a => (
         <ActivityCard
           key={a.id}
           activity={a}
+          compact={isProgram}
           onPress={() =>
             navigation.navigate('ActivityDetail', { activityId: a.id })
           }
@@ -120,12 +192,24 @@ export function CatalogScreen({ navigation, route }: Props) {
         <ActivityIndicator accessibilityLabel="Cargando" />
       ) : null}
       {more && !result.loading ? (
-        <AppButton label="Cargar más" onPress={() => setPage(p => p + 1)} />
+        <AppButton
+          variant="outline"
+          label="Cargar más"
+          onPress={() => setPage(p => p + 1)}
+        />
       ) : null}
-    </FormScreen>
+      <AppText variant="caption" muted>
+        {isProgram
+          ? 'Cambia el periodo para ver las actividades de otras gestiones. Los programas no pertenecen a un periodo: cada actividad sí.'
+          : 'Se ven actividades publicadas, en ejecución, finalizadas y canceladas; nunca los borradores.'}
+      </AppText>
+    </>
   );
+  return embedded ? content : <FormScreen>{content}</FormScreen>;
 }
 
 const styles = StyleSheet.create({
-  chips: { gap: 8 },
+  cover: { width: '100%', height: 190, borderRadius: 12 },
+  empty: { gap: 12, paddingVertical: 24 },
+  center: { textAlign: 'center' },
 });

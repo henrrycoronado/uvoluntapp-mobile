@@ -3,7 +3,18 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { resendOtp, verifyOtp } from '../../../shared/api';
 import { useSession } from '../../../shared/session/SessionProvider';
-import { AppButton, AppText, FormScreen, TextField } from '../../../ui';
+import {
+  AppButton,
+  AppText,
+  AuthFooter,
+  BrandHeader,
+  CodeBoxes,
+  FormScreen,
+  LinkButton,
+  Notice,
+  ScreenTitle,
+  StepLabel,
+} from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
 import { ResendCode } from '../ResendCode';
 import { codeMessage } from '../messages';
@@ -51,19 +62,23 @@ export function VerifyOtpScreen({ navigation, route }: Props) {
   }
 
   return (
-    <FormScreen>
-      <AppText variant="title">Confirma tu correo</AppText>
-      <AppText muted>Correo: {email}</AppText>
+    <FormScreen safeTop>
+      <BrandHeader />
+      <StepLabel label="Registro · Paso 2 de 2" />
+      <ScreenTitle
+        title="Verifica tu correo"
+        subtitle={`Te enviamos un código temporal a ${email}.`}
+      />
       <FormMessage message={message} />
-      <TextField
+      <CodeBoxes
         label="Código de verificación"
         value={code}
-        onChangeText={value => setCode(value.replace(/\D/g, '').slice(0, 6))}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        maxLength={6}
+        onChange={setCode}
       />
+      <AppText variant="caption" muted>
+        Revisa tu bandeja de entrada y correo no deseado.
+      </AppText>
+      <Notice message="El código solo se envía al crear una cuenta manualmente o al recuperar una contraseña. Nunca en el inicio de sesión normal." />
       <AppButton
         label="Verificar código"
         onPress={() => {
@@ -73,6 +88,12 @@ export function VerifyOtpScreen({ navigation, route }: Props) {
         disabled={code.length !== 6}
       />
       <ResendCode send={() => resendOtp({ email })} onMessage={setMessage} />
+      <LinkButton
+        arrow="back"
+        label="Volver al registro"
+        onPress={() => navigation.navigate('Register')}
+      />
+      <AuthFooter />
     </FormScreen>
   );
 }

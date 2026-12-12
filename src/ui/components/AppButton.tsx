@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '../theme';
+import { fonts } from '../tokens';
 import { AppText } from './AppText';
 
 interface Props {
@@ -8,8 +9,10 @@ interface Props {
   onPress(): void;
   loading?: boolean;
   disabled?: boolean;
-  /** primary: acción principal amarilla; outline: secundaria con borde (Figma). */
+  /** primary: acción principal amarilla; outline: secundaria blanca con borde (Figma). */
   variant?: 'primary' | 'outline';
+  /** compact: botón del ancho de su texto, como "Explorar actividades" en el inicio. */
+  compact?: boolean;
 }
 
 export function AppButton({
@@ -18,8 +21,9 @@ export function AppButton({
   loading,
   disabled,
   variant = 'primary',
+  compact,
 }: Props) {
-  const { colors, radius, spacing } = useTheme();
+  const { colors, radius } = useTheme();
   const inactive = disabled || loading;
   const outline = variant === 'outline';
   return (
@@ -30,20 +34,25 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        compact && styles.compact,
         {
           backgroundColor: outline ? colors.surface : colors.primary,
           borderColor: outline ? colors.border : colors.primary,
           borderRadius: radius.md,
-          paddingHorizontal: spacing.lg,
         },
         pressed && styles.pressed,
         inactive && styles.inactive,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.onPrimary} />
+        <ActivityIndicator color={outline ? colors.text : colors.onPrimary} />
       ) : (
-        <AppText style={[styles.label, { color: colors.onPrimary }]}>
+        <AppText
+          style={[
+            styles.label,
+            { color: outline ? colors.text : colors.onPrimary },
+          ]}
+        >
           {label}
         </AppText>
       )}
@@ -56,9 +65,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 50,
+    paddingHorizontal: 24,
     borderWidth: 1,
   },
+  compact: { alignSelf: 'flex-start', minHeight: 46 },
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.55 },
-  label: { fontWeight: '600' },
+  label: { fontFamily: fonts.displayMedium, fontSize: 15 },
 });

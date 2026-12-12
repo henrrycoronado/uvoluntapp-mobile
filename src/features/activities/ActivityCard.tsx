@@ -1,15 +1,14 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { imageUri } from '../../shared/api/images';
-import { AppText, Card, RemoteImage } from '../../ui';
-import { formatRange } from '../../shared/format/boliviaTime';
-import {
-  ACTIVITY_STATUS_LABEL,
-  MODALITY_LABEL,
-} from '../../shared/format/labels';
+import { shortRange } from '../../shared/format/boliviaTime';
+import { MODALITY_LABEL } from '../../shared/format/labels';
+import { AppText, Badge, Card, LinkButton, Photo } from '../../ui';
+import { fallbackPhoto, participationLabel, statusBadge } from './visual';
 
 interface Props {
   activity: {
+    id: string;
     title: string;
     programName?: string;
     groupLabel?: string;
@@ -19,36 +18,51 @@ interface Props {
     location?: string;
     status: string;
     imageUrl?: string;
+    requiresRegistration?: boolean;
+    participation?: { groups?: unknown[] };
   };
   onPress(): void;
+  /** compact: sin foto, como las actividades dentro de la ficha de un programa (EXPLORAR 02). */
+  compact?: boolean;
 }
 
-export function ActivityCard({ activity, onPress }: Props) {
+/** Tarjeta de actividad del catálogo (Figma EXPLORAR 03). */
+export function ActivityCard({ activity, onPress, compact }: Props) {
+  const status = statusBadge(activity.status);
   const origin =
     activity.programName ?? activity.groupLabel ?? 'Actividad libre';
   return (
     <Card onPress={onPress} accessibilityLabel={activity.title}>
-      {activity.imageUrl ? (
-        <RemoteImage
-          uri={imageUri(activity.imageUrl)}
+      {compact ? null : (
+        <Photo
+          uri={activity.imageUrl ? imageUri(activity.imageUrl) : undefined}
+          fallback={fallbackPhoto(activity.id)}
           style={styles.image}
           accessibilityLabel={`Imagen de ${activity.title}`}
         />
-      ) : null}
+      )}
+      <View style={styles.badges}>
+        <Badge label={status.label} tone={status.tone} />
+        {compact ? null : (
+          <Badge label={participationLabel(activity)} tone="neutral" />
+        )}
+      </View>
       <AppText variant="subtitle">{activity.title}</AppText>
-      <AppText muted>{origin}</AppText>
-      <AppText>{formatRange(activity.startsAt, activity.endsAt)}</AppText>
+      {compact ? null : (
+        <AppText variant="caption" muted>
+          {origin}
+        </AppText>
+      )}
       <AppText variant="caption" muted>
+        {shortRange(activity.startsAt, activity.endsAt)} ·{' '}
         {MODALITY_LABEL[activity.modality]}
-        {activity.location ? ` · ${activity.location}` : ''}
-        {activity.status !== 'PUBLISHED'
-          ? ` · ${ACTIVITY_STATUS_LABEL[activity.status] ?? activity.status}`
-          : ''}
       </AppText>
+      <LinkButton arrow="forward" label="Ver detalle" onPress={onPress} />
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  image: { width: '100%', height: 140, borderRadius: 8 },
+  image: { width: '100%', height: 120, borderRadius: 10 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

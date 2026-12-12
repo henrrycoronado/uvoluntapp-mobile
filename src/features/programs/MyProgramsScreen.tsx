@@ -13,7 +13,14 @@ import {
 import { useResource } from '../../shared/hooks/useResource';
 import { formatRange } from '../../shared/format/boliviaTime';
 import { PROGRAM_STATUS_LABEL, ROLE_LABEL } from '../../shared/format/labels';
-import { AppText, Card, FormScreen, StatusMessage } from '../../ui';
+import {
+  AppText,
+  Badge,
+  Card,
+  FormScreen,
+  ScreenTitle,
+  StatusMessage,
+} from '../../ui';
 import { activeRoles } from '../profile/roles';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MyPrograms'>;
@@ -86,10 +93,10 @@ export function MyProgramsScreen({ navigation }: Props) {
   const { programs, activities } = data.data;
   return (
     <FormScreen>
-      <AppText variant="title">A mi cargo</AppText>
-      <AppText muted>
-        La gestión de equipos y la publicación se hacen en la consola web.
-      </AppText>
+      <ScreenTitle
+        title="A mi cargo"
+        subtitle="Programas y actividades que coordinas. Desde el móvil solo consultas; la gestión se hace en la consola web."
+      />
       <AppText variant="subtitle">Programas</AppText>
       {programs.length === 0 ? (
         <AppText muted>No tienes programas a cargo.</AppText>
@@ -105,11 +112,12 @@ export function MyProgramsScreen({ navigation }: Props) {
             })
           }
         >
+          <Badge
+            label={PROGRAM_STATUS_LABEL[program.status] ?? program.status}
+            tone={program.status === 'ACTIVE' ? 'success' : 'neutral'}
+          />
           <AppText variant="subtitle">{program.name}</AppText>
-          <AppText>Tu rol: {role}</AppText>
-          <AppText variant="caption" muted>
-            {PROGRAM_STATUS_LABEL[program.status] ?? program.status}
-          </AppText>
+          <AppText muted>Tu rol: {role}</AppText>
         </Card>
       ))}
       <AppText variant="subtitle">Actividades delegadas</AppText>
@@ -127,7 +135,7 @@ export function MyProgramsScreen({ navigation }: Props) {
           }
         >
           <AppText variant="subtitle">{activity.title}</AppText>
-          <AppText>Tu rol: {role}</AppText>
+          <AppText muted>Tu rol: {role}</AppText>
           <AppText variant="caption" muted>
             {formatRange(activity.startsAt, activity.endsAt)}
           </AppText>

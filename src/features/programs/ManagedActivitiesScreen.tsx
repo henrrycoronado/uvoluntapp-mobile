@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
 import { listActivities } from '../../shared/api';
 import { useResource } from '../../shared/hooks/useResource';
-import { AppText, FormScreen, StatusMessage } from '../../ui';
+import { AppText, FormScreen, ScreenTitle, StatusMessage } from '../../ui';
 import { ActivityCard } from '../activities/ActivityCard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ManagedActivities'>;
@@ -23,7 +23,7 @@ export function ManagedActivitiesScreen({ navigation, route }: Props) {
     : [];
   return (
     <FormScreen>
-      <AppText variant="title">{programName}</AppText>
+      <ScreenTitle title={programName} />
       {result.loading ? (
         <ActivityIndicator accessibilityLabel="Cargando" />
       ) : null}

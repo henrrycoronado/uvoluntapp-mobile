@@ -9,7 +9,13 @@ import {
   ACTIVITY_STATUS_LABEL,
   MODALITY_LABEL,
 } from '../../shared/format/labels';
-import { AppText, Card, FormScreen, StatusMessage } from '../../ui';
+import {
+  AppText,
+  Card,
+  FormScreen,
+  ScreenTitle,
+  StatusMessage,
+} from '../../ui';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -47,7 +53,7 @@ export function ManagedActivityDetailScreen({ route }: Props) {
   const a = activity.data;
   return (
     <FormScreen>
-      <AppText variant="title">{a.title}</AppText>
+      <ScreenTitle title={a.title} />
       <AppText muted>
         {a.programName ?? a.groupLabel ?? 'Actividad libre'}
       </AppText>

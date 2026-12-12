@@ -52,7 +52,7 @@ describe('ActivityDetailScreen (HU-M2-05, HU-M2-08)', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('/catalog/activities/a1');
     expect(screen.getByText('No requiere inscripción')).toBeTruthy();
     expect(
-      screen.getByText('martes 15 de diciembre de 2026, 08:00 a 12:00'),
+      screen.getByText(/^martes 15 de diciembre de 2026, 08:00 a 12:00/),
     ).toBeTruthy();
     expect(screen.queryByText('Cupo')).toBeNull();
     expect(screen.queryByText('Grupos y turnos')).toBeNull();
@@ -95,16 +95,10 @@ describe('ActivityDetailScreen (HU-M2-05, HU-M2-08)', () => {
     expect(screen.getByText(/Multirregistro habilitado/)).toBeTruthy();
     expect(screen.getByText('Requiere inscripción')).toBeTruthy();
     expect(screen.getByText('Por grupo')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Mañana · martes 15 de diciembre de 2026, 08:00 a 10:00 · cupo 5',
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Tarde · martes 15 de diciembre de 2026, 10:00 a 12:00 · cupo 3',
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText('Mañana · 08:00–10:00')).toBeTruthy();
+    expect(screen.getByText('Cupo 5')).toBeTruthy();
+    expect(screen.getByText('Tarde · 10:00–12:00')).toBeTruthy();
+    expect(screen.getByText('Cupo 3')).toBeTruthy();
   });
 
   it('con inscripción sin grupos muestra el cupo de la actividad', async () => {
@@ -146,7 +140,9 @@ describe('ActivityDetailScreen (HU-M2-05, HU-M2-08)', () => {
       signedIn(),
     );
 
-    await fireEvent.press(await screen.findByText('Ver ubicación en el mapa'));
+    await fireEvent.press(
+      await screen.findByLabelText('Ver ubicación en el mapa'),
+    );
     expect(openURL).toHaveBeenCalledWith('geo:-17.78,-63.18?q=-17.78,-63.18');
     openURL.mockRestore();
   });
@@ -220,17 +216,20 @@ describe('CalendarScreen y PeriodFilter (HU-M2-08)', () => {
       ['ActivityDetail'],
     );
 
-    expect(await screen.findByText(/· Misa$/)).toBeTruthy();
-    expect(screen.getByText('09:00 – 10:00 · Misa')).toBeTruthy();
-    expect(screen.getByText('18:00 – 19:00 · Vigilia')).toBeTruthy();
-    expect(screen.getByText('Comunitario · Cancelada')).toBeTruthy();
+    expect(await screen.findByText('Misa')).toBeTruthy();
+    expect(screen.getByText('Vigilia')).toBeTruthy();
+    expect(screen.getByText('CANCELADA')).toBeTruthy();
+    expect(screen.getAllByText(/^09:00–10:00 · /)).toHaveLength(1);
+    expect(screen.getAllByText(/^18:00–19:00 · /)).toHaveLength(1);
 
+    await fireEvent.press(screen.getByLabelText('Filtro Periodo'));
     await fireEvent.press(screen.getByText('2026-II'));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(([u]) => String(u).includes('periodId=per1')),
       ).toBe(true),
     );
+    await fireEvent.press(screen.getByLabelText('Filtro Programa'));
     await fireEvent.press(await screen.findByText('Hogar'));
     await waitFor(() =>
       expect(
@@ -266,7 +265,7 @@ describe('CalendarScreen y PeriodFilter (HU-M2-08)', () => {
     const before = fetchMock.mock.calls.filter(([u]) =>
       String(u).includes('/catalog/activities'),
     ).length;
-    await fireEvent.press(screen.getByText('Siguiente ›'));
+    await fireEvent.press(screen.getByLabelText('Mes siguiente'));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.filter(([u]) =>
@@ -274,6 +273,7 @@ describe('CalendarScreen y PeriodFilter (HU-M2-08)', () => {
         ).length,
       ).toBeGreaterThan(before),
     );
+    await fireEvent.press(screen.getByLabelText('Filtro Periodo'));
     await fireEvent.press(screen.getByText('Todos los periodos'));
   });
 });
@@ -310,7 +310,7 @@ describe('Programas (HU-M2-02, HU-M2-12)', () => {
     await fireEvent.press(screen.getByLabelText('Comunitario'));
     expect(
       await screen.findByText(
-        'Pantalla Catalog {"programId":"p1","programName":"Comunitario"}',
+        'Pantalla Catalog {"programId":"p1","programName":"Comunitario","programDescription":"Servicio"}',
       ),
     ).toBeTruthy();
   });
