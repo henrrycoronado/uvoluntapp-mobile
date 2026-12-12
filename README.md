@@ -26,9 +26,26 @@ Verificar: `apksigner verify --print-certs app-release.apk`.
 - Sin conexión: `OfflineError` ("la operación no se realizó"); no hay colas ni reintentos diferidos.
 - Errores del servidor / versión incompatible: mensajes genéricos en `src/shared/api/errors.ts`, sin detalles técnicos.
 
-## Pruebas, hooks y pipelines
+## Pruebas
 
-- Pruebas de componentes por módulo: `npm test` (todas) o `npm run test:module -- M1` (también `M2` y `Core`).
+```bash
+npm test                                   # todas
+npm run test:module -- M1                  # solo un módulo: M1, M2, Core o SinModulo
+npm run test:coverage -- --maxWorkers=2    # con resumen de cobertura en consola e informe HTML en coverage/index.html
+```
+
+Con muchos procesos en paralelo algunas pruebas de pantalla pueden superar el tiempo límite de 5 s; `--maxWorkers=2` lo evita en equipos cargados.
+
+### Cómo agregar una prueba
+
+1. Crea el archivo en la carpeta `__tests__/` del módulo, con el sufijo `.test.tsx` (o `.test.ts`).
+2. Si la carpeta no pertenece todavía a un módulo, asígnala en `jest.config.js` (objeto `modules`): M1 acceso, registro, recuperación y perfil; M2 actividades, programas y calendario; Core navegación, sesión y cliente HTTP. Mientras tanto se ejecuta dentro de `SinModulo`.
+3. Pon la historia de usuario en el `describe` (por ejemplo `describe('ProfileScreen (HU-M1-05)', …)`).
+4. Usa los utilitarios de `src/shared/testing/` y simula la API; las pruebas no llaman a un servidor real.
+
+## Hooks y pipelines
+
+- Pruebas de componentes con Jest y React Native Testing Library, agrupadas por módulo (ver la sección Pruebas).
 - Hooks de Git: pre-commit corre ESLint, Prettier y la comprobación de tipos; commit-msg exige `tipo(PUCB-n): descripción`; pre-push corre typecheck y pruebas.
 - CI (`.github/workflows/ci.yml`) en pull requests hacia `develop` y `main`: setup, lint, build (bundle de Android), audit, test-unit, contract (cliente generado frente al contrato vigente de la API) y ci-gate.
 - CD (`.github/workflows/cd.yml`): al fusionar en `develop` publica un APK de prueba como artefacto; con una etiqueta `v*` compila el AAB firmado con el keystore de los secretos (`UVOLUNTAPP_KEYSTORE_BASE64`, `UVOLUNTAPP_STORE_PASSWORD`, `UVOLUNTAPP_KEY_ALIAS`, `UVOLUNTAPP_KEY_PASSWORD`) y crea la versión en GitHub.
