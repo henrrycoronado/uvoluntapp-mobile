@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '../theme';
+import { fonts } from '../tokens';
 import { AppText } from './AppText';
 
 interface Props {
@@ -9,9 +10,9 @@ interface Props {
   onPress(): void;
 }
 
-/** Filtro seleccionable. */
+/** Selector en forma de píldora (Figma: negro cuando está activo, blanco con borde si no). */
 export function Chip({ label, selected, onPress }: Props) {
-  const { colors, radius, spacing } = useTheme();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -20,17 +21,16 @@ export function Chip({ label, selected, onPress }: Props) {
       style={[
         styles.base,
         {
-          borderRadius: radius.lg,
           borderColor: selected ? colors.text : colors.border,
           backgroundColor: selected ? colors.text : colors.surface,
-          paddingVertical: spacing.xs,
-          paddingHorizontal: spacing.md,
         },
       ]}
     >
       <AppText
-        variant="caption"
-        style={{ color: selected ? colors.surface : colors.text }}
+        style={[
+          styles.label,
+          { color: selected ? colors.background : colors.text },
+        ]}
       >
         {label}
       </AppText>
@@ -38,4 +38,12 @@ export function Chip({ label, selected, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ base: { borderWidth: 1 } });
+const styles = StyleSheet.create({
+  base: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingVertical: 7,
+    paddingHorizontal: 16,
+  },
+  label: { fontFamily: fonts.semibold, fontSize: 13 },
+});

@@ -335,7 +335,7 @@ describe('CompleteGoogleProfileScreen (HU-M1-08)', () => {
       fetchMock,
     );
 
-    expect(screen.getByText('Cuenta de Google: ana@ucb.edu.bo')).toBeTruthy();
+    expect(screen.getByDisplayValue('ana@ucb.edu.bo')).toBeTruthy();
     await fireEvent.press(screen.getByText('Crear mi cuenta'));
     expect(await screen.findByText('Escribe tu teléfono.')).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();

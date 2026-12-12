@@ -88,3 +88,30 @@ export function currentMonth(now: number = Date.now()): {
   const d = new Date(now + OFFSET_MS);
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() };
 }
+
+const SHORT_MONTHS = MONTHS.map(m => `${m.slice(0, 3)}.`);
+
+/** "28 nov. 2026" (formato corto de las tarjetas del Figma). */
+export function shortDate(iso: string): string {
+  const d = local(iso);
+  return `${d.getUTCDate()} ${
+    SHORT_MONTHS[d.getUTCMonth()]
+  } ${d.getUTCFullYear()}`;
+}
+
+/** "28 nov. 2026 · 09:00–12:00", o con ambas fechas si cruza de día. */
+export function shortRange(startIso: string, endIso: string): string {
+  if (dayKey(startIso) === dayKey(endIso)) {
+    return `${shortDate(startIso)} · ${formatTime(startIso)}–${formatTime(
+      endIso,
+    )}`;
+  }
+  return `${shortDate(startIso)} ${formatTime(startIso)} – ${shortDate(
+    endIso,
+  )} ${formatTime(endIso)}`;
+}
+
+/** "28 nov. 2026 · 09:00" */
+export function shortDateTime(iso: string): string {
+  return `${shortDate(iso)} · ${formatTime(iso)}`;
+}

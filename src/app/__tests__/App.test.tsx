@@ -21,7 +21,9 @@ describe('navegación según sesión', () => {
   it('sin sesión muestra inicio de sesión', async () => {
     await renderApp(new SessionManager(memoryStorage(null)));
     expect(
-      await screen.findByText('Inicia sesión para continuar participando.'),
+      await screen.findByText(
+        'Ingresa a tu cuenta para continuar participando.',
+      ),
     ).toBeTruthy();
   });
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { ApiError, login } from '../../../shared/api';
@@ -7,8 +7,12 @@ import { useSession } from '../../../shared/session/SessionProvider';
 import {
   AppButton,
   AppText,
+  AuthFooter,
+  AuthHero,
   BrandHeader,
+  Divider,
   FormScreen,
+  ScreenTitle,
   LinkButton,
   TextField,
 } from '../../../ui';
@@ -97,12 +101,16 @@ export function SignInScreen({ navigation }: Props) {
   }
 
   return (
-    <FormScreen>
+    <FormScreen safeTop>
       <BrandHeader />
-      <AppText variant="title">Bienvenido de nuevo</AppText>
-      <AppText muted>Inicia sesión para continuar participando.</AppText>
+      <AuthHero kind="login" caption="Tu tiempo puede transformar vidas." />
+      <ScreenTitle
+        title="Bienvenido de nuevo"
+        subtitle="Ingresa a tu cuenta para continuar participando."
+      />
       <FormMessage message={message} />
       <TextField
+        inset
         label="Correo electrónico"
         placeholder="nombre@ucb.edu.bo"
         value={email}
@@ -124,6 +132,15 @@ export function SignInScreen({ navigation }: Props) {
         autoComplete="password"
         textContentType="password"
       />
+      <View style={styles.between}>
+        <AppText variant="label" muted>
+          Acceso seguro
+        </AppText>
+        <LinkButton
+          label="¿Olvidaste tu contraseña?"
+          onPress={() => navigation.navigate('ForgotPassword')}
+        />
+      </View>
       <AppButton
         label="Iniciar sesión"
         onPress={() => {
@@ -131,25 +148,30 @@ export function SignInScreen({ navigation }: Props) {
         }}
         loading={submitting}
       />
-      <AppText muted style={styles.center}>
-        o
-      </AppText>
+      <Divider />
       <AppButton
         label="Continuar con Google"
         variant="outline"
         onPress={google.start}
         loading={google.busy}
       />
-      <LinkButton
-        label="¿Olvidaste tu contraseña?"
-        onPress={() => navigation.navigate('ForgotPassword')}
-      />
-      <LinkButton
-        label="¿Aún no tienes una cuenta? Regístrate"
-        onPress={() => navigation.navigate('Register')}
-      />
+      <View style={styles.inline}>
+        <AppText muted>¿Aún no tienes una cuenta?</AppText>
+        <LinkButton
+          label="Regístrate"
+          onPress={() => navigation.navigate('Register')}
+        />
+      </View>
+      <AuthFooter text="Acceso institucional protegido" />
     </FormScreen>
   );
 }
 
-const styles = StyleSheet.create({ center: { textAlign: 'center' } });
+const styles = StyleSheet.create({
+  between: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 24 },
+});

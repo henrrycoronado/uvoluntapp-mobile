@@ -25,7 +25,9 @@ import { ManagedActivityDetailScreen } from '../../features/programs/ManagedActi
 import { MyProgramsScreen } from '../../features/programs/MyProgramsScreen';
 import { ProgramsScreen } from '../../features/programs/ProgramsScreen';
 import { useSession } from '../../shared/session/SessionProvider';
-import { useTheme } from '../../ui';
+import { fonts, useTheme } from '../../ui';
+
+const backArrow = require('../../ui/assets/icons/atras.png');
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
 
@@ -51,6 +53,10 @@ export function RootNavigator() {
           headerShadowVisible: false,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
+          // Encabezado del Figma: flecha ← y título en Inter SemiBold 16, sobre el fondo de la pantalla.
+          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 16 },
+          headerBackImageSource: backArrow,
+          headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: colors.background },
         }}
       >
@@ -108,7 +114,8 @@ export function RootNavigator() {
             />
           </>
         ) : (
-          <>
+          // Las pantallas de acceso no tienen barra superior: llevan el logo arriba, como en el Figma.
+          <Stack.Group screenOptions={{ headerShown: false }}>
             <Stack.Screen
               name="SignIn"
               component={SignInScreen}
@@ -154,7 +161,7 @@ export function RootNavigator() {
               component={CompleteGoogleProfileScreen}
               options={{ title: 'Completar datos' }}
             />
-          </>
+          </Stack.Group>
         )}
       </Stack.Navigator>
     </NavigationContainer>

@@ -12,6 +12,21 @@ export const colors = {
   text: '#18181B', // --uva-text-primary
   textMuted: '#71717A', // --uva-text-secondary
   border: '#D4D4D8', // --uva-border-default
+  borderSoft: '#E4E4E7', // borde de tarjetas y barra inferior
+  iconMuted: '#A1A1A9', // íconos y etiquetas inactivas de la barra inferior
+  welcome: '#FFFAE8', // tarjeta de bienvenida del inicio
+  welcomeBorder: '#FFF5D1',
+  infoBox: '#EFEFEF', // cajas de ayuda grises (acceso y recuperación)
+  mapPlaceholder: '#E8ECE6',
+  neutralBadge: '#F4F4F5',
+  neutralBadgeText: '#52525B',
+  publishedBadge: '#FFF6CC',
+  publishedBadgeText: '#785E0C',
+  console: '#EEF0FB', // acceso a la consola web (HOME 01B)
+  consoleBorder: '#C9D0F2',
+  consoleText: '#4458B6',
+  notice: '#FFF8E6', // aviso de roles asignados por un administrador
+  noticeIcon: '#A16207',
   link: '#176D43', // --uva-status-success-fg (enlaces y acentos verdes)
   success: '#176D43',
   successBackground: '#E8F5EE',
@@ -33,6 +48,21 @@ export const darkColors: Colors = {
   text: '#FFFFFF',
   textMuted: '#A0A0A0',
   border: '#3A3A3A',
+  borderSoft: '#333333',
+  iconMuted: '#8A8A8A',
+  welcome: '#2E2A1C',
+  welcomeBorder: '#3A3320',
+  infoBox: '#262626',
+  mapPlaceholder: '#2C322B',
+  neutralBadge: '#333333',
+  neutralBadgeText: '#D4D4D8',
+  publishedBadge: '#3A3320',
+  publishedBadgeText: '#FFD700',
+  console: '#232842',
+  consoleBorder: '#36406E',
+  consoleText: '#A5B4FC',
+  notice: '#2E2A1C',
+  noticeIcon: '#FBBF24',
   link: '#4ADE80',
   success: '#4ADE80',
   successBackground: '#173A26',
@@ -42,18 +72,38 @@ export const darkColors: Colors = {
   warningBackground: '#3A2E12',
 };
 
-export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
-export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  section: 20,
+  lg: 24,
+  xl: 32,
+} as const;
+export const radius = { sm: 6, md: 12, lg: 14, xl: 16, pill: 999 } as const;
+
+/** Fuentes del Figma, empaquetadas en android/app/src/main/assets/fonts. */
+export const fonts = {
+  display: 'SpaceGrotesk-Bold',
+  displayMedium: 'SpaceGrotesk-Medium',
+  regular: 'Inter-Regular',
+  medium: 'Inter-Medium',
+  semibold: 'Inter-SemiBold',
+  bold: 'Inter-Bold',
+} as const;
 
 export const typography = {
-  title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.3 },
-  subtitle: { fontSize: 17, fontWeight: '700' },
-  body: { fontSize: 15, fontWeight: '400' },
-  caption: { fontSize: 12, fontWeight: '400' },
+  title: { fontFamily: fonts.display, fontSize: 28 },
+  subtitle: { fontFamily: fonts.display, fontSize: 17 },
+  heading: { fontFamily: fonts.display, fontSize: 15 },
+  body: { fontFamily: fonts.regular, fontSize: 14 },
+  strong: { fontFamily: fonts.semibold, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
+  caption: { fontFamily: fonts.regular, fontSize: 12 },
   overline: {
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.8,
+    fontFamily: fonts.displayMedium,
+    fontSize: 10,
+    letterSpacing: 1,
     textTransform: 'uppercase',
   },
 } as const;

@@ -42,7 +42,7 @@ describe('CatalogScreen (HU-M2-08)', () => {
     );
     expect(await screen.findByText('Visita al hogar de ancianos')).toBeTruthy();
     expect(
-      screen.getByText('martes 15 de diciembre de 2026, 08:00 a 12:00'),
+      screen.getByText('15 dic. 2026 · 08:00–12:00 · Presencial'),
     ).toBeTruthy();
   });
 
@@ -56,6 +56,7 @@ describe('CatalogScreen (HU-M2-08)', () => {
       signedIn(),
     );
     await screen.findByText('Visita al hogar de ancianos');
+    await fireEvent.press(screen.getByLabelText('Filtro Estado'));
     expect(screen.getByText('Todos los estados')).toBeTruthy();
     await fireEvent.press(screen.getByText('Canceladas'));
     await waitFor(() =>

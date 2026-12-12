@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { ApiError, register } from '../../../shared/api';
 import {
   AppButton,
   AppText,
+  AuthHero,
+  BrandHeader,
+  Divider,
   FormScreen,
   LinkButton,
+  ScreenTitle,
   TextField,
 } from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
+import { useGoogleAuth } from '../useGoogleAuth';
 import { commonMessage } from '../messages';
 import {
   LIMITS,
@@ -44,6 +50,7 @@ export function RegisterScreen({ navigation }: Props) {
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState<Message>(null);
+  const google = useGoogleAuth(setMessage);
   const [submitting, setSubmitting] = useState(false);
   const set = (field: Field) => (value: string) =>
     setForm(f => ({ ...f, [field]: value }));
@@ -89,15 +96,23 @@ export function RegisterScreen({ navigation }: Props) {
   }
 
   return (
-    <FormScreen>
-      <AppText variant="title">Crea tu cuenta</AppText>
-      <AppText muted>
-        {isInstitutional(form.email) || !form.email
-          ? 'Con tu correo @ucb.edu.bo la cuenta se activa al confirmar el código que te enviaremos.'
-          : 'Con un correo externo, después de confirmar el código un administrador revisará tu solicitud.'}
-      </AppText>
+    <FormScreen safeTop>
+      <BrandHeader />
+      <AuthHero
+        kind="register"
+        caption="Comienza a construir tu historia de servicio."
+      />
+      <ScreenTitle
+        title="Crea tu cuenta"
+        subtitle={
+          isInstitutional(form.email) || !form.email
+            ? 'Completa tus datos y confirma tu correo para registrarte.'
+            : 'Con un correo externo, después de confirmar el código un administrador revisará tu solicitud.'
+        }
+      />
       <FormMessage message={message} />
       <TextField
+        inset
         label="Nombres"
         value={form.firstName}
         onChangeText={set('firstName')}
@@ -106,6 +121,7 @@ export function RegisterScreen({ navigation }: Props) {
         autoComplete="given-name"
       />
       <TextField
+        inset
         label="Apellidos"
         value={form.lastName}
         onChangeText={set('lastName')}
@@ -114,6 +130,7 @@ export function RegisterScreen({ navigation }: Props) {
         autoComplete="family-name"
       />
       <TextField
+        inset
         label="Correo electrónico"
         placeholder="nombre@ucb.edu.bo"
         value={form.email}
@@ -125,7 +142,9 @@ export function RegisterScreen({ navigation }: Props) {
         autoComplete="email"
       />
       <TextField
+        inset
         label="Teléfono"
+        placeholder="+591 7XXXXXXX"
         value={form.phone}
         onChangeText={set('phone')}
         error={errors.phone}
@@ -135,7 +154,6 @@ export function RegisterScreen({ navigation }: Props) {
       />
       <TextField
         label="Contraseña"
-        hint={`Mínimo ${PASSWORD_MIN} caracteres.`}
         value={form.password}
         onChangeText={set('password')}
         error={errors.password}
@@ -152,6 +170,10 @@ export function RegisterScreen({ navigation }: Props) {
         secureTextEntry
         autoComplete="password-new"
       />
+      <AppText variant="caption" muted>
+        Tu contraseña debe tener al menos {PASSWORD_MIN} caracteres y coincidir
+        con la confirmación.
+      </AppText>
       <AppButton
         label="Crear cuenta"
         onPress={() => {
@@ -159,10 +181,28 @@ export function RegisterScreen({ navigation }: Props) {
         }}
         loading={submitting}
       />
-      <LinkButton
-        label="Ya tengo cuenta"
-        onPress={() => navigation.navigate('SignIn')}
+      <AppText variant="caption" muted>
+        Te enviaremos un código para verificar el correo al completar este
+        formulario.
+      </AppText>
+      <Divider />
+      <AppButton
+        label="Registrarme con Google"
+        variant="outline"
+        onPress={google.start}
+        loading={google.busy}
       />
+      <View style={styles.inline}>
+        <AppText muted>¿Ya tienes una cuenta?</AppText>
+        <LinkButton
+          label="Iniciar sesión"
+          onPress={() => navigation.navigate('SignIn')}
+        />
+      </View>
     </FormScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 24 },
+});

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../app/navigation/types';
@@ -8,45 +8,32 @@ import { useResource } from '../../shared/hooks/useResource';
 import {
   AppButton,
   AppText,
-  Card,
   FormScreen,
+  Icon,
+  ScreenTitle,
   StatusMessage,
+  TabHeader,
+  fonts,
   useTheme,
 } from '../../ui';
 import { hasLeadership } from './roles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-function Shortcut({
-  title,
-  detail,
-  onPress,
-}: {
-  title: string;
-  detail: string;
-  onPress: () => void;
-}) {
-  return (
-    <Card onPress={onPress} accessibilityLabel={title}>
-      <AppText variant="subtitle">{title}</AppText>
-      <AppText muted>{detail}</AppText>
-    </Card>
-  );
-}
-
-/** Inicio del voluntario (Figma MOB · HOME 01 y 01B con accesos de consulta para responsables). */
+/** Inicio del voluntario (Figma MOB · HOME 01 y 01B, con el acceso de consulta para responsables). */
 export function HomeScreen() {
   const navigation = useNavigation<Nav>();
-  const { colors, radius, spacing } = useTheme();
+  const { colors } = useTheme();
   const profile = useResource(() => getMyProfile(), []);
+  const data = profile.data;
+  const initials = data
+    ? `${data.firstName.charAt(0)}${data.lastName.charAt(0)}`.toUpperCase()
+    : undefined;
 
   return (
     <FormScreen>
-      <AppText muted>Espacio personal</AppText>
-      <View>
-        <AppText variant="title">Inicio</AppText>
-        <AppText muted>Un vistazo a tu participación.</AppText>
-      </View>
+      <TabHeader label="Espacio personal" initials={initials} />
+      <ScreenTitle title="Inicio" subtitle="Un vistazo a tu participación." />
       {profile.loading ? (
         <ActivityIndicator accessibilityLabel="Cargando" />
       ) : null}
@@ -59,54 +46,73 @@ export function HomeScreen() {
       ) : null}
       <View
         style={[
-          styles.hero,
+          styles.welcome,
           {
-            backgroundColor: colors.primarySoft,
-            borderColor: colors.primary,
-            borderRadius: radius.lg,
-            padding: spacing.md,
+            backgroundColor: colors.welcome,
+            borderColor: colors.welcomeBorder,
           },
         ]}
       >
         <AppText variant="overline" style={{ color: colors.success }}>
           Tu espacio de voluntariado
         </AppText>
-        <AppText variant="subtitle" style={styles.greeting}>
-          {profile.data
-            ? `¡Qué bueno verte, ${profile.data.firstName}!`
-            : '¡Qué bueno verte!'}
+        <AppText style={styles.greeting}>
+          {data ? `¡Qué bueno verte, ${data.firstName}!` : '¡Qué bueno verte!'}
         </AppText>
-        <AppText muted>
+        <AppText muted style={styles.lead}>
           Sigue participando en nuestra comunidad. Explora actividades y mantén
           tus avances organizados.
         </AppText>
         <AppButton
+          compact
           label="Explorar actividades"
           onPress={() => navigation.navigate('Catalog')}
         />
       </View>
-      <Shortcut
-        title="Calendario"
-        detail="Actividades del mes, en hora de Bolivia."
-        onPress={() => navigation.navigate('Calendar')}
-      />
-      <Shortcut
-        title="Programas"
-        detail="Programas de voluntariado activos."
-        onPress={() => navigation.navigate('Programs')}
-      />
-      {profile.data && hasLeadership(profile.data) ? (
-        <Shortcut
-          title="A mi cargo"
-          detail="Programas y actividades que gestionas y tu rol en cada uno. La gestión se hace en la consola web."
+      {data && hasLeadership(data) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Programas a tu cargo"
           onPress={() => navigation.navigate('MyPrograms')}
-        />
+          style={[
+            styles.console,
+            {
+              backgroundColor: colors.console,
+              borderColor: colors.consoleBorder,
+            },
+          ]}
+        >
+          <Icon name="consola" color={colors.consoleText} />
+          <View style={styles.consoleText}>
+            <AppText
+              style={[styles.consoleTitle, { color: colors.consoleText }]}
+            >
+              Programas a tu cargo
+            </AppText>
+            <AppText variant="caption" muted>
+              Consulta tu equipo; la gestión se hace en la consola web.
+            </AppText>
+          </View>
+          <Icon name="chevron" size={18} color={colors.iconMuted} />
+        </Pressable>
       ) : null}
     </FormScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 10, borderWidth: 1 },
-  greeting: { fontSize: 22 },
+  welcome: { gap: 12, borderWidth: 1, borderRadius: 16, padding: 20 },
+  greeting: { fontFamily: fonts.display, fontSize: 22 },
+  lead: { fontSize: 13, lineHeight: 19 },
+  console: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  consoleText: { flex: 1, gap: 2 },
+  consoleTitle: { fontFamily: fonts.semibold, fontSize: 15 },
 });

@@ -6,7 +6,15 @@ import {
   requestEmailChange,
   verifyEmailChange,
 } from '../../shared/api';
-import { AppButton, AppText, FormScreen, TextField } from '../../ui';
+import {
+  AppButton,
+  AppText,
+  CodeBoxes,
+  FormScreen,
+  ScreenTitle,
+  TextField,
+  useTheme,
+} from '../../ui';
 import { FormMessage, type Message } from '../auth/FormMessage';
 import { codeMessage, commonMessage } from '../auth/messages';
 import {
@@ -29,6 +37,7 @@ function isInvalidPassword(error: unknown): boolean {
 
 /** Cambio del correo de acceso con contraseña y código enviado al correo nuevo (HU-M1-13). */
 export function ChangeEmailScreen({ navigation }: Props) {
+  const { colors } = useTheme();
   const [step, setStep] = useState<'request' | 'verify'>('request');
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,7 +96,10 @@ export function ChangeEmailScreen({ navigation }: Props) {
 
   return (
     <FormScreen>
-      <AppText variant="title">Cambiar correo de acceso</AppText>
+      <ScreenTitle
+        title="Cambiar correo electrónico"
+        subtitle="Pide tu contraseña actual y un código enviado al correo nuevo. Al cambiarlo se cierran tus otras sesiones."
+      />
       <FormMessage message={message} />
       {step === 'request' ? (
         <>
@@ -118,15 +130,16 @@ export function ChangeEmailScreen({ navigation }: Props) {
         </>
       ) : (
         <>
-          <TextField
-            label="Código"
-            value={code}
-            onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 6))}
-            error={errors.code}
-            keyboardType="number-pad"
-            maxLength={6}
-            autoComplete="one-time-code"
-          />
+          <CodeBoxes label="Código" value={code} onChange={setCode} />
+          {errors.code ? (
+            <AppText variant="caption" style={{ color: colors.error }}>
+              {errors.code}
+            </AppText>
+          ) : (
+            <AppText variant="caption" muted>
+              Ingresa el código de 6 dígitos que enviamos al correo.
+            </AppText>
+          )}
           <AppButton
             label="Confirmar cambio"
             onPress={() => {
