@@ -64,16 +64,14 @@ describe('ChangeEmailScreen (HU-M1-13)', () => {
 
   it('un 403 sin el código INVALID_PASSWORD muestra el mensaje del servidor', async () => {
     const { manager } = await signedIn();
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValue(
-        jsonResponse(403, {
-          type: 'about:blank',
-          title: 'No tienes permiso.',
-          status: 403,
-          code: 'HTTP_403',
-        }),
-      );
+    const fetchMock = jest.fn().mockResolvedValue(
+      jsonResponse(403, {
+        type: 'about:blank',
+        title: 'No tienes permiso.',
+        status: 403,
+        code: 'HTTP_403',
+      }),
+    );
     await renderScreen(
       'ChangeEmail',
       ChangeEmailScreen,

@@ -2,7 +2,15 @@ import React, { useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../app/navigation/types';
 import { completeRegistration } from '../../../shared/api';
-import { AppButton, AppText, FormScreen, TextField } from '../../../ui';
+import {
+  AppButton,
+  BrandHeader,
+  FormScreen,
+  Notice,
+  ScreenTitle,
+  StepLabel,
+  TextField,
+} from '../../../ui';
 import { FormMessage, type Message } from '../FormMessage';
 import { commonMessage } from '../messages';
 import {
@@ -58,14 +66,16 @@ export function CompleteRegistrationScreen({ navigation, route }: Props) {
   }
 
   return (
-    <FormScreen>
-      <AppText variant="title">Completa tu solicitud</AppText>
-      <AppText muted>
-        Tu correo es externo. Un administrador revisará estos datos antes de
-        activar la cuenta.
-      </AppText>
+    <FormScreen safeTop>
+      <BrandHeader />
+      <StepLabel label="Correo externo confirmado" />
+      <ScreenTitle
+        title="Completa tu solicitud"
+        subtitle="Tu correo externo ya fue verificado. Completa tus datos; un administrador revisará la solicitud."
+      />
       <FormMessage message={message} />
       <TextField
+        inset
         label="Nombres"
         value={form.firstName}
         onChangeText={set('firstName')}
@@ -73,6 +83,7 @@ export function CompleteRegistrationScreen({ navigation, route }: Props) {
         maxLength={LIMITS.personName}
       />
       <TextField
+        inset
         label="Apellidos"
         value={form.lastName}
         onChangeText={set('lastName')}
@@ -80,7 +91,9 @@ export function CompleteRegistrationScreen({ navigation, route }: Props) {
         maxLength={LIMITS.personName}
       />
       <TextField
+        inset
         label="Teléfono"
+        placeholder="+591 7XXXXXXX"
         value={form.phone}
         onChangeText={set('phone')}
         error={errors.phone}
@@ -88,14 +101,16 @@ export function CompleteRegistrationScreen({ navigation, route }: Props) {
         keyboardType="phone-pad"
       />
       <TextField
+        inset
         label="Relación con la Pastoral"
-        hint="Por ejemplo: exalumno, docente, voluntario de parroquia."
+        placeholder="Ej. Colaborador de Pastoral"
         value={form.relation}
         onChangeText={set('relation')}
         error={errors.relation}
         maxLength={LIMITS.relationship}
         multiline
       />
+      <Notice message="Después de enviarla, tu cuenta queda pendiente hasta que un administrador la apruebe." />
       <AppButton
         label="Enviar solicitud"
         onPress={() => {

@@ -29,7 +29,14 @@ export type RootStackParamList = {
   ChangeEmail: undefined;
   InstitutionalEmail: undefined;
   Programs: undefined;
-  Catalog: { programId?: string; programName?: string } | undefined;
+  Catalog:
+    | {
+        programId?: string;
+        programName?: string;
+        programDescription?: string;
+        programImageUrl?: string;
+      }
+    | undefined;
   Calendar: undefined;
   ActivityDetail: { activityId: string };
   MyPrograms: undefined;

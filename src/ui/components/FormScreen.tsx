@@ -9,7 +9,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 
 /** Pantalla desplazable para formularios y listas cortas; respeta el teclado. */
-export function FormScreen({ children }: { children: React.ReactNode }) {
+export function FormScreen({
+  children,
+  safeTop,
+}: {
+  children: React.ReactNode;
+  /** Para pantallas sin barra superior (acceso): deja el alto de la barra de estado. */
+  safeTop?: boolean;
+}) {
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -20,9 +27,10 @@ export function FormScreen({ children }: { children: React.ReactNode }) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          padding: spacing.md,
+          paddingHorizontal: spacing.lg,
+          paddingTop: spacing.md + (safeTop ? insets.top + spacing.sm : 0),
           paddingBottom: spacing.xl + insets.bottom,
-          gap: spacing.md,
+          gap: spacing.section,
         }}
       >
         {children}

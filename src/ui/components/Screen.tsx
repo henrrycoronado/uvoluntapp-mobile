@@ -12,9 +12,10 @@ export function Screen({ children }: { children: React.ReactNode }) {
         styles.root,
         {
           backgroundColor: colors.background,
-          padding: spacing.md,
+          paddingHorizontal: spacing.lg,
+          paddingTop: spacing.md,
           paddingBottom: spacing.md + insets.bottom,
-          gap: spacing.md,
+          gap: spacing.section,
         },
       ]}
     >

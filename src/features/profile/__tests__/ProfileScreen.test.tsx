@@ -64,9 +64,9 @@ describe('ProfileScreen (HU-M1-05)', () => {
 
     expect(await screen.findByText('ana@gmail.com')).toBeTruthy();
     expect(screen.getByLabelText('Nombres').props.value).toBe('Ana');
-    expect(screen.getByText('Roles asignados')).toBeTruthy();
-    expect(screen.queryByText(/toda la Pastoral/)).toBeNull();
-    expect(screen.getByText(/Sin verificar/)).toBeTruthy();
+    expect(screen.getByText('Mis ámbitos y roles')).toBeTruthy();
+    expect(screen.queryByText(/Toda la Pastoral/)).toBeNull();
+    expect(screen.getByText(/sin verificar/)).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Nombres'), ' Ana María ');
     await fireEvent.press(screen.getByText('Guardar cambios'));
@@ -120,7 +120,7 @@ describe('ProfileScreen (HU-M1-05)', () => {
     ]);
 
     await fireEvent.press(
-      await screen.findByText('Verificar correo institucional'),
+      await screen.findByLabelText('Verificar correo institucional'),
     );
     expect(await screen.findByText('Pantalla InstitutionalEmail')).toBeTruthy();
   });
